@@ -25,7 +25,6 @@ fun FactoriesLayer(
     settingsViewModel: SettingsViewModel,
 ) {
     if (!visible) return
-    val state by mapViewModel.rplsFlow.collectAsStateWithLifecycle()
     val style by settingsViewModel.style.collectAsStateWithLifecycle()
     val minZoom = 14f
     val scope = rememberCoroutineScope()

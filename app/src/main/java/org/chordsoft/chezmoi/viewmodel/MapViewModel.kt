@@ -33,6 +33,11 @@ class MapViewModel: ViewModel() {
         PollutedSite,
         Education,
         Health,
+        Sports,
+        Culture,
+        Commerce,
+        PublicService,
+        Transport
     }
 
     data class MarkerInfoItem(

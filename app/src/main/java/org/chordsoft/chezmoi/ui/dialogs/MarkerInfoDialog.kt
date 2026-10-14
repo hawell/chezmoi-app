@@ -43,6 +43,11 @@ fun MarkerInfoDialog(
             MapViewModel.MarkerType.PollutedSite -> Pair("Sites pollués", R.drawable.dangerous_24px)
             MapViewModel.MarkerType.Education -> Pair("Éducation", R.drawable.school_24px)
             MapViewModel.MarkerType.Health -> Pair("Santé", R.drawable.health_cross_24px)
+            MapViewModel.MarkerType.Culture -> Pair("Culture", R.drawable.account_balance_24px)
+            MapViewModel.MarkerType.Sports -> Pair("Sport", R.drawable.directions_run_24px)
+            MapViewModel.MarkerType.Transport -> Pair("Transport", R.drawable.directions_car_24px)
+            MapViewModel.MarkerType.Commerce -> Pair("Commerce", R.drawable.shopping_bag_24px)
+            MapViewModel.MarkerType.PublicService -> Pair("Services publics", R.drawable.business_center_24px)
             MapViewModel.MarkerType.Unknown -> Pair("Loading...", R.drawable.hourglass_top_24px)
         }
         Card(

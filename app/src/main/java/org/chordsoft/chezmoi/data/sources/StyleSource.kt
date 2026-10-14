@@ -9,9 +9,9 @@ import kotlinx.serialization.json.Json
 import kotlin.String
 
 val basicMapStyles = mapOf(
-    "openfreemap-liberty" to Style("openfreemap-liberty", "asset://openfreemap-liberty.json", "Noto Sans Regular"),
-    "plan-ign-standard" to Style("plan-ign-standard", "asset://plan-ign-standard.json", "Open Sans Regular"),
-    "simple" to Style("simple", "asset://simple.json", "Open Sans Semibold"),
+    "liberty" to Style("liberty", "asset://openfreemap-liberty.json", "Noto Sans Regular"),
+    "ign" to Style("ign", "asset://plan-ign-standard.json", "Open Sans Regular"),
+    "osm" to Style("osm", "asset://simple.json", "Open Sans Semibold"),
     "aerienne" to Style("aerienne", "asset://aerienne.json", "Open Sans Semibold")
 )
 
@@ -42,7 +42,7 @@ class StyleSource(private val context: Context): MutableDataSetSource<Style> {
 
 @Serializable
 data class Style(
-    val name: String = "simple",
+    val name: String = "osm",
     val file: String = "asset://simple.json",
     val textFont: String = "Open Sans Regular"
 )

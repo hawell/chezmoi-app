@@ -33,7 +33,6 @@ fun ValeurFonciereLayer(
     onMarkerClick: () -> Unit
 ) {
     if (!visible) return
-    val state by mapViewModel.rplsFlow.collectAsStateWithLifecycle()
     val style by settingsViewModel.style.collectAsStateWithLifecycle()
     val minZoom = 15f
     val scope = rememberCoroutineScope()

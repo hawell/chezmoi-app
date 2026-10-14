@@ -41,12 +41,11 @@ fun CultureLayer(
     settingsViewModel: SettingsViewModel,
 ) {
     if (!visible) return
-    val state by mapViewModel.rplsFlow.collectAsStateWithLifecycle()
     val style by settingsViewModel.style.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val images = listOf(
-        Pair("center", R.drawable.history_edu_24px),
+        Pair("center", R.drawable.account_balance_24px),
         Pair("library", R.drawable.book_ribbon_24px),
         Pair("park", R.drawable.park_24px),
         Pair("cinema", R.drawable.theater_comedy_24px),

@@ -21,3 +21,15 @@ val Orange2 = Color(0xFFA65E00)
 val DarkYellow = Color(0xFFB8860B)
 
 val DarkGray = Color(0xFF8A8F98)
+
+val Orange3 = Color(0xFFF59E0B)
+
+val Red3 = Color(0xFFDC2626)
+
+val Blue = Color(0xFF2563EB)
+
+val Purple = Color(0xFF7C3AED)
+
+val Teal = Color(0xFF0D9488)
+
+val Green = Color(0xFF16A34A)

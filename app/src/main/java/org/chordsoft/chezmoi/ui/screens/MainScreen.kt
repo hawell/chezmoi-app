@@ -39,6 +39,7 @@ import org.chordsoft.chezmoi.ui.layers.CadastreLayer
 import org.chordsoft.chezmoi.ui.layers.CultureLayer
 import org.chordsoft.chezmoi.ui.layers.EducationLayer
 import org.chordsoft.chezmoi.ui.layers.ElectricityLayer
+import org.chordsoft.chezmoi.ui.layers.EquipmentsLayer
 import org.chordsoft.chezmoi.ui.layers.FactoriesLayer
 import org.chordsoft.chezmoi.ui.layers.GasLayer
 import org.chordsoft.chezmoi.ui.layers.HealthLayer
@@ -112,7 +113,7 @@ fun MainScreen(
             "regions_admin", "regions_admin", "departements_admin", "arrondissements_admin", "arrondissements_municipal_admin",
             "communes_admin", "iris", "cadastre", "electricity", "permis_amenager", "permis_demolir", "permis_construire_non_residentiels",
             "permis_construire_residentiels", "rpls", "valeur_fonciere", "gas", "installations_industrielles", "culture",
-            "polluted_sites", "education", "health"
+            "polluted_sites", "education", "health", "equipments"
         ).associateWith { sourceName ->
             rememberVectorTileSource(
                 tiles = listOf(
@@ -201,7 +202,7 @@ fun MainScreen(
         )
 
         CultureLayer(
-            visible = markers.culture,
+            visible = false,
             mapState = mapState,
             sources = sources,
             mapViewModel = mapViewModel,
@@ -209,7 +210,7 @@ fun MainScreen(
         )
 
         EducationLayer(
-            visible = markers.education,
+            visible = false,
             mapState = mapState,
             sources = sources,
             mapViewModel = mapViewModel,
@@ -220,7 +221,18 @@ fun MainScreen(
         )
 
         HealthLayer(
-            visible = markers.health,
+            visible = false,
+            mapState = mapState,
+            sources = sources,
+            mapViewModel = mapViewModel,
+            settingsViewModel = settingsViewModel,
+            onMarkerClick = {
+                showMarkerInfoDialog = true
+            }
+        )
+
+        EquipmentsLayer(
+            visible = true,
             mapState = mapState,
             sources = sources,
             mapViewModel = mapViewModel,
