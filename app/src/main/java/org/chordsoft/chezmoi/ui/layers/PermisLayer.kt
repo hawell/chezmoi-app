@@ -5,20 +5,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.chordsoft.chezmoi.R
 import org.chordsoft.chezmoi.ui.components.createMarkerBitmap
+import org.chordsoft.chezmoi.ui.theme.Orange1
 import org.chordsoft.chezmoi.viewmodel.MapViewModel
 import org.chordsoft.chezmoi.viewmodel.SettingsViewModel
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.layers.FillLayer
+import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.sources.VectorTileSource
+import org.maplibre.spatialk.geojson.Feature.Companion.getIntProperty
+import org.maplibre.spatialk.geojson.Feature.Companion.getStringProperty
 
 @Composable
 fun PermisLayer(
@@ -67,6 +74,26 @@ fun PermisLayer(
     val permisConstruireNonResidentielsSource = sources["permis_construire_non_residentiels"]!!
     val PermisConstruireResidentielsSource = sources["permis_construire_residentiels"]!!
 
+    listOf(permisAmenagerSource, permisDemolirSource, permisConstruireNonResidentielsSource, PermisConstruireResidentielsSource)
+        .forEachIndexed { index, source ->
+            FillLayer(
+                id = "permit-fill-$index",
+                source = source,
+                sourceLayer = "parcelle",
+                minZoom = minZoom,
+                color = const(Orange1),
+                opacity = const(0.5f),
+            )
+            LineLayer(
+                id = "permit-line-$index",
+                source = source,
+                sourceLayer = "parcelle",
+                width = const(1.dp),
+                color = const(Color.Gray),
+                minZoom = minZoom,
+            )
+        }
+
     SymbolLayer(
         id = "permis-amenager-symbols",
         sourceLayer = "permis_amenager_loc",
@@ -81,21 +108,22 @@ fun PermisLayer(
         onClick = { features ->
             Log.d("ARASH", features.toString())
             scope.launch {
-                val dateAutorisation = features[0].properties?.getOrDefault("date_reelle_autorisation", "-").toString()
-                val parcelleId = features[0].properties?.getOrDefault("parcelle_id", "-").toString()
-                val zoneOP = features[0].properties?.getOrDefault("zone_op", "-").toString()
-                val etatPermis = features[0].properties?.getOrDefault("etat_pa", "-").toString()
-                val numPermis = features[0].properties?.getOrDefault("num_pa", "-").toString()
-                val superficieTerrain = features[0].properties?.getOrDefault("superficie_terrain", "-").toString()
-                val commune = features[0].properties?.getOrDefault("comm", "-").toString()
+                val dateAutorisation = features[0].getStringProperty("date_reelle_autorisation") ?: "-"
+                val parcelleId = features[0].getStringProperty("parcelle_id") ?: "-"
+                val zoneOP = features[0].getIntProperty("zone_op") ?: 0
+                val etatPermis = features[0].getStringProperty("etat_pa") ?: "-"
+                val numPermis = features[0].getStringProperty("num_pa") ?: "-"
+                val superficieTerrain = features[0].getStringProperty("superficie_terrain") ?: "-"
+                val commune = features[0].getStringProperty("comm") ?: "-"
                 mapViewModel.updateMarkerInfo(
                     MapViewModel.MarkerInfo(
-                        type = MapViewModel.MarkerType.Permis,
+                        title = "Permis d'aménagement",
+                        icon = R.drawable.imagesearch_roller_24px,
                         items = listOf(
                             MapViewModel.MarkerInfoItem(
                                 id = "$numPermis-$parcelleId",
                                 data = listOf(
-                                    "Date autorasion: $dateAutorisation",
+                                    "Date autorisation: $dateAutorisation",
                                     "Parcelle Id: $parcelleId",
                                     "Zone Op: $zoneOP",
                                     "Etat permis: $etatPermis",
@@ -127,21 +155,22 @@ fun PermisLayer(
         onClick = { features ->
             Log.d("ARASH", features.toString())
             scope.launch {
-                val dateAutorisation = features[0].properties?.getOrDefault("date_reelle_autorisation", "-").toString()
-                val parcelleId = features[0].properties?.getOrDefault("parcelle_id", "-").toString()
-                val zoneOP = features[0].properties?.getOrDefault("zone_op", "-").toString()
-                val etatPermis = features[0].properties?.getOrDefault("etat_pd", "-").toString()
-                val numPermis = features[0].properties?.getOrDefault("num_pd", "-").toString()
-                val superficieTerrain = features[0].properties?.getOrDefault("superficie_terrain", "-").toString()
-                val commune = features[0].properties?.getOrDefault("comm", "-").toString()
+                val dateAutorisation = features[0].getStringProperty("date_reelle_autorisation") ?: "-"
+                val parcelleId = features[0].getStringProperty("parcelle_id") ?: "-"
+                val zoneOP = features[0].getIntProperty("zone_op") ?: 0
+                val etatPermis = features[0].getStringProperty("etat_pa") ?: "-"
+                val numPermis = features[0].getStringProperty("num_pa") ?: "-"
+                val superficieTerrain = features[0].getStringProperty("superficie_terrain") ?: "-"
+                val commune = features[0].getStringProperty("comm") ?: "-"
                 mapViewModel.updateMarkerInfo(
                     MapViewModel.MarkerInfo(
-                        type = MapViewModel.MarkerType.Permis,
+                        title = "Permis de démolition",
+                        icon = R.drawable.destruction_24px,
                         items = listOf(
                             MapViewModel.MarkerInfoItem(
                                 id = "$numPermis-$parcelleId",
                                 data = listOf(
-                                    "Date autorasion: $dateAutorisation",
+                                    "Date autorisation: $dateAutorisation",
                                     "Parcelle Id: $parcelleId",
                                     "Zone Op: $zoneOP",
                                     "Etat permis: $etatPermis",
@@ -173,26 +202,29 @@ fun PermisLayer(
         onClick = { features ->
             Log.d("ARASH", features.toString())
             scope.launch {
-                val dateAutorisation = features[0].properties?.getOrDefault("date_reelle_autorisation", "-").toString()
-                val parcelleId = features[0].properties?.getOrDefault("parcelle_id", "-").toString()
-                val zoneOP = features[0].properties?.getOrDefault("zone_op", "-").toString()
-                val etatPermis = features[0].properties?.getOrDefault("etat_dau", "-").toString()
-                val numPermis = features[0].properties?.getOrDefault("num_dau", "-").toString()
-                val superficieTerrain = features[0].properties?.getOrDefault("superficie_terrain", "-").toString()
-                val commune = features[0].properties?.getOrDefault("comm", "-").toString()
+                val dateAutorisation = features[0].getStringProperty("date_reelle_autorisation") ?: "-"
+                val parcelleId = features[0].getStringProperty("parcelle_id") ?: "-"
+                val zoneOP = features[0].getIntProperty("zone_op") ?: 0
+                val etatPermis = features[0].getStringProperty("etat_pa") ?: "-"
+                val numPermis = features[0].getStringProperty("num_pa") ?: "-"
+                val superficieTerrain = features[0].getStringProperty("superficie_terrain") ?: "-"
+                val commune = features[0].getStringProperty("comm") ?: "-"
+                val nbrNiv = features[0].getIntProperty("nb_niv_max") ?: 0
                 mapViewModel.updateMarkerInfo(
                     MapViewModel.MarkerInfo(
-                        type = MapViewModel.MarkerType.Permis,
+                        title = "Permis de construction non-residentiels",
+                        icon = R.drawable.add_home_work_24px,
                         items = listOf(
                             MapViewModel.MarkerInfoItem(
                                 id = "$numPermis-$parcelleId",
                                 data = listOf(
-                                    "Date autorasion: $dateAutorisation",
-                                    "Parcelle Id: $parcelleId",
-                                    "Zone Op: $zoneOP",
+                                    "Date autorisation: $dateAutorisation",
+                                    "Nombre maximum de niveaux: $nbrNiv",
                                     "Etat permis: $etatPermis",
                                     "Superficie terrain: $superficieTerrain",
-                                    "Commune: $commune"
+                                    "Commune: $commune",
+                                    "Parcelle Id: $parcelleId",
+                                    "Zone Op: $zoneOP",
                                 )
                             )
                         ),
@@ -219,26 +251,29 @@ fun PermisLayer(
         onClick = { features ->
             Log.d("ARASH", features.toString())
             scope.launch {
-                val dateAutorisation = features[0].properties?.getOrDefault("date_reelle_autorisation", "-").toString()
-                val parcelleId = features[0].properties?.getOrDefault("parcelle_id", "-").toString()
-                val zoneOP = features[0].properties?.getOrDefault("zone_op", "-").toString()
-                val etatPermis = features[0].properties?.getOrDefault("etat_dau", "-").toString()
-                val numPermis = features[0].properties?.getOrDefault("num_dau", "-").toString()
-                val superficieTerrain = features[0].properties?.getOrDefault("superficie_terrain", "-").toString()
-                val commune = features[0].properties?.getOrDefault("comm", "-").toString()
+                val dateAutorisation = features[0].getStringProperty("date_reelle_autorisation") ?: "-"
+                val parcelleId = features[0].getStringProperty("parcelle_id") ?: "-"
+                val zoneOP = features[0].getIntProperty("zone_op") ?: 0
+                val etatPermis = features[0].getStringProperty("etat_pa") ?: "-"
+                val numPermis = features[0].getStringProperty("num_pa") ?: "-"
+                val superficieTerrain = features[0].getStringProperty("superficie_terrain") ?: "-"
+                val commune = features[0].getStringProperty("comm") ?: "-"
+                val nbrNiv = features[0].getIntProperty("nb_niv_max") ?: 0
                 mapViewModel.updateMarkerInfo(
                     MapViewModel.MarkerInfo(
-                        type = MapViewModel.MarkerType.Permis,
+                        title = "Permis de construction residentiels",
+                        icon = R.drawable.add_home_24px,
                         items = listOf(
                             MapViewModel.MarkerInfoItem(
                                 id = "$numPermis-$parcelleId",
                                 data = listOf(
-                                    "Date autorasion: $dateAutorisation",
-                                    "Parcelle Id: $parcelleId",
-                                    "Zone Op: $zoneOP",
+                                    "Date autorisation: $dateAutorisation",
+                                    "Nombre maximum de niveaux: $nbrNiv",
                                     "Etat permis: $etatPermis",
                                     "Superficie terrain: $superficieTerrain",
-                                    "Commune: $commune"
+                                    "Commune: $commune",
+                                    "Parcelle Id: $parcelleId",
+                                    "Zone Op: $zoneOP",
                                 )
                             )
                         ),

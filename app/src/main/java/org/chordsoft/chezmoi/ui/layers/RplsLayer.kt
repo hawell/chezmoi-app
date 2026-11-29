@@ -16,7 +16,7 @@ import org.chordsoft.chezmoi.R
 import org.chordsoft.chezmoi.ui.components.createMarkerBitmap
 import org.chordsoft.chezmoi.viewmodel.MapViewModel
 import org.chordsoft.chezmoi.viewmodel.SettingsViewModel
-import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.expressions.dsl.case
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.feature
@@ -30,6 +30,7 @@ import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.sources.VectorTileSource
+import org.maplibre.spatialk.geojson.Feature.Companion.getIntProperty
 import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 
@@ -101,15 +102,15 @@ fun RplsLayer(
             fallback = const(1f)
         ),
         onClick = { features ->
-            val count = features[0].properties?.get("count").toString().toIntOrNull() ?: 1
+            val count = features[0].getIntProperty("count") ?: 1
             Log.d("ARASH", features[0].properties.toString())
             if (count > 1) {
                 if (features[0].geometry is Point) {
                     val point = features[0].geometry as Point
                     scope.launch {
-                        mapState.animateCameraPosition(
-                            CameraPosition(
-                                target = Position(latitude = point.coordinates.latitude, longitude = point.coordinates.longitude),
+                        mapState.animateCamera(
+                            CameraUpdate(
+                                center = Position(latitude = point.coordinates.latitude, longitude = point.coordinates.longitude),
                                 zoom = mapState.cameraPosition.zoom + 2f
                             )
                         )
@@ -117,12 +118,13 @@ fun RplsLayer(
                 }
             } else {
                 scope.launch {
-                    val id = features[0].properties?.get("id")?.toString()?.toIntOrNull() ?: 0
+                    val id = features[0].getIntProperty("id") ?: 0
                     val details = mapViewModel.getRplsDetails(id)
                     details?.let {
                         mapViewModel.updateMarkerInfo(
                             MapViewModel.MarkerInfo(
-                                type = MapViewModel.MarkerType.RplsMarker,
+                                title = "Logement Sociaux",
+                                icon = R.drawable.shield_with_house_24px,
                                 items = listOf(
                                     MapViewModel.MarkerInfoItem(
                                         id = id.toString(),

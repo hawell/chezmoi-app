@@ -3,6 +3,7 @@ package org.chordsoft.chezmoi.ui.layers
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import org.chordsoft.chezmoi.R
 import org.chordsoft.chezmoi.viewmodel.MapViewModel
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.interaction.ClickResult
@@ -38,13 +39,17 @@ fun PollutionLayer(
         opacity = const(0.5f),
         color = const(Color.Yellow),
         onClick = { features ->
+            val name = features[0].getStringProperty("nom_instr") ?: "-"
+            val state = features[0].getStringProperty("stat_instr") ?: "="
+            val description = features[0].getStringProperty("descript") ?: "-"
             val value = listOf(
-                "Nom: ${features[0].properties?.get("nom_instr")}",
-                "État: ${features[0].properties?.get("stat_instr")}",
-                "Description: ${features[0].properties?.get("descript")}",
+                "Nom: $name",
+                "État: $state",
+                "Description: $description",
             )
             mapViewModel.updateMarkerInfo(MapViewModel.MarkerInfo(
-                type = MapViewModel.MarkerType.PollutedSite,
+                title = "Sites pollués",
+                icon = R.drawable.dangerous_24px,
                 items = listOf(
                     MapViewModel.MarkerInfoItem(
                         id = features[0].getStringProperty("id")?: "",

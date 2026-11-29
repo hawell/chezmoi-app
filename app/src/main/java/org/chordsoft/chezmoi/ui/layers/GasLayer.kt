@@ -1,13 +1,8 @@
 package org.chordsoft.chezmoi.ui.layers
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.chordsoft.chezmoi.ui.theme.DarkYellow
-import org.chordsoft.chezmoi.ui.theme.Orange1
-import org.chordsoft.chezmoi.ui.theme.Orange2
-import org.chordsoft.chezmoi.ui.theme.Red1
-import org.chordsoft.chezmoi.ui.theme.Red2
 import org.chordsoft.chezmoi.viewmodel.MapViewModel
 import org.chordsoft.chezmoi.viewmodel.SettingsViewModel
 import org.maplibre.compose.expressions.dsl.const

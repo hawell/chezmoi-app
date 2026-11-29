@@ -41,7 +41,7 @@ import org.chordsoft.chezmoi.viewmodel.SearchAddressViewModel
 fun SearchAddressDialog(
     searchAddressViewModel: SearchAddressViewModel,
     onDismiss: () -> Unit,
-    onSelect: (lat: Double, lng: Double) -> Unit,
+    onSelect: (address: Address) -> Unit,
 ) {
     val query by searchAddressViewModel.query.collectAsStateWithLifecycle()
     val searchResults by searchAddressViewModel.searchResults.collectAsStateWithLifecycle()
@@ -106,7 +106,7 @@ fun SearchAddressDialog(
                         val res = (searchResults as SourceState.Success<List<Address>>).data
                         res.forEach {
                             Card(
-                                onClick = { onSelect(it.lat, it.lng) },
+                                onClick = { onSelect(it) },
                                 modifier = Modifier.padding(horizontal = 4.dp).fillMaxWidth()
                             ) {
                                 Column(

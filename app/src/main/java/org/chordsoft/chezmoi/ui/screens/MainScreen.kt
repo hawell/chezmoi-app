@@ -1,12 +1,15 @@
 package org.chordsoft.chezmoi.ui.screens
 
-import androidx.compose.foundation.background
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,23 +30,34 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import org.chordsoft.chezmoi.R
+import org.chordsoft.chezmoi.data.sources.Statistics
+import org.chordsoft.chezmoi.data.sources.TypeLogement
+import org.chordsoft.chezmoi.data.sources.defaultLabels
+import org.chordsoft.chezmoi.data.sources.defaultStatisticsColors
+import org.chordsoft.chezmoi.data.sources.populationLabels
+import org.chordsoft.chezmoi.data.sources.povertyLabels
+import org.chordsoft.chezmoi.data.sources.valeurFonciereLabels
+import org.chordsoft.chezmoi.data.sources.waterColors
+import org.chordsoft.chezmoi.data.sources.waterLabels
 import org.chordsoft.chezmoi.ui.components.LocationRationale
+import org.chordsoft.chezmoi.ui.components.OverlayBox
 import org.chordsoft.chezmoi.ui.components.OverlayButton
+import org.chordsoft.chezmoi.ui.components.Selector
+import org.chordsoft.chezmoi.ui.components.VerticalLevelIndicator
 import org.chordsoft.chezmoi.ui.dialogs.IrisInfoDialog
 import org.chordsoft.chezmoi.ui.dialogs.LayersSelectDialog
 import org.chordsoft.chezmoi.ui.dialogs.MarkerInfoDialog
+import org.chordsoft.chezmoi.ui.dialogs.PoiInfoDialog
 import org.chordsoft.chezmoi.ui.dialogs.SearchAddressDialog
 import org.chordsoft.chezmoi.ui.dialogs.SettingsDialog
 import org.chordsoft.chezmoi.ui.layers.AdminLayer
 import org.chordsoft.chezmoi.ui.layers.CadastreLayer
-import org.chordsoft.chezmoi.ui.layers.CultureLayer
-import org.chordsoft.chezmoi.ui.layers.EducationLayer
 import org.chordsoft.chezmoi.ui.layers.ElectricityLayer
 import org.chordsoft.chezmoi.ui.layers.EquipmentsLayer
 import org.chordsoft.chezmoi.ui.layers.FactoriesLayer
 import org.chordsoft.chezmoi.ui.layers.GasLayer
-import org.chordsoft.chezmoi.ui.layers.HealthLayer
 import org.chordsoft.chezmoi.ui.layers.PermisLayer
+import org.chordsoft.chezmoi.ui.layers.PoiLayer
 import org.chordsoft.chezmoi.ui.layers.PollutionLayer
 import org.chordsoft.chezmoi.ui.layers.RplsLayer
 import org.chordsoft.chezmoi.ui.layers.ValeurFonciereLayer
@@ -51,8 +65,11 @@ import org.chordsoft.chezmoi.viewmodel.MapViewModel
 import org.chordsoft.chezmoi.viewmodel.SearchAddressViewModel
 import org.chordsoft.chezmoi.viewmodel.SettingsViewModel
 import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.CameraUpdate
+import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.interaction.MapInteractions
+import org.maplibre.compose.layers.LocationIndicatorLayer
 import org.maplibre.compose.location.LocationPermission
-import org.maplibre.compose.location.LocationPuck
 import org.maplibre.compose.location.rememberDefaultHeadingProvider
 import org.maplibre.compose.location.rememberDefaultLocationProvider
 import org.maplibre.compose.location.rememberLocationState
@@ -63,7 +80,6 @@ import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.overlay.CompassButton
 import org.maplibre.compose.overlay.CompassDefaults
-import org.maplibre.compose.overlay.ScaleBar
 import org.maplibre.compose.sources.rememberVectorTileSource
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.BoundingBox
@@ -94,6 +110,7 @@ fun MainScreen(
     var showLayersSelectDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
     var showIrisInfoDialog by remember { mutableStateOf(false) }
+    var showPoiInfoDialog by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val paris = Position(latitude = 48.8540819, longitude = 2.3405084)
     val franceBounds = BoundingBox(
@@ -103,10 +120,14 @@ fun MainScreen(
     val style by settingsViewModel.style.collectAsStateWithLifecycle()
     val layers by settingsViewModel.layers.collectAsStateWithLifecycle()
     val markers by settingsViewModel.markers.collectAsStateWithLifecycle()
+    val statistics by settingsViewModel.statistics.collectAsStateWithLifecycle()
+    val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
+    val referenceYears = listOf("2024", "2025", "2026")
+    val typesLogement = listOf(TypeLogement.Appartement, TypeLogement.Maison)
 
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(style.file),
-        initialCameraPosition = CameraPosition(target = paris, zoom = 8.0)
+        initialCameraPosition = CameraPosition(center = paris, zoom = 8.0)
     ) {
         val mapState = checkNotNull(LocalMapState.current)
         val sources = listOf(
@@ -124,7 +145,7 @@ fun MainScreen(
         AdminLayer(
             mapState = mapState,
             sources = sources,
-            mapViewModel = mapViewModel,
+            searchAddressViewModel = searchAddressViewModel,
             settingsViewModel = settingsViewModel,
             onIrisClick = {
                 showIrisInfoDialog = true
@@ -198,33 +219,6 @@ fun MainScreen(
             visible = markers.factories,
             sources = sources,
             mapViewModel = mapViewModel,
-            settingsViewModel = settingsViewModel
-        )
-
-        CultureLayer(
-            visible = false,
-            mapState = mapState,
-            sources = sources,
-            mapViewModel = mapViewModel,
-            settingsViewModel = settingsViewModel,
-        )
-
-        EducationLayer(
-            visible = false,
-            mapState = mapState,
-            sources = sources,
-            mapViewModel = mapViewModel,
-            settingsViewModel = settingsViewModel,
-            onMarkerClick = {
-                showMarkerInfoDialog = true
-            }
-        )
-
-        HealthLayer(
-            visible = false,
-            mapState = mapState,
-            sources = sources,
-            mapViewModel = mapViewModel,
             settingsViewModel = settingsViewModel,
             onMarkerClick = {
                 showMarkerInfoDialog = true
@@ -242,8 +236,16 @@ fun MainScreen(
             }
         )
 
-        LocationPuck(
-            idPrefix = "user",
+        PoiLayer(
+            mapViewModel = mapViewModel,
+            searchAddressViewModel = searchAddressViewModel,
+            onClick = {
+                showPoiInfoDialog = true
+            }
+        )
+
+        LocationIndicatorLayer(
+            id = "user",
             locationState = locationState,
         )
     }
@@ -256,6 +258,7 @@ fun MainScreen(
             .collect { (position, viewport) ->
                 viewport?.let {
                     val bounds = it.visibleBounds
+                    Log.d("ARASH", bounds.toString())
                     mapViewModel.onCameraChange(
                         bounds.south,
                         bounds.west,
@@ -283,40 +286,53 @@ fun MainScreen(
         }
     }
 
-    Box(
-        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-    ) {
-        MaplibreMap(
-            state = mapState,
-            cameraConstraints = CameraConstraints(boundingBox = franceBounds),
-            overlay = {
-                val overlayScope = this
+    MaplibreMap(
+        state = mapState,
+        interactions = MapInteractions(MapInteractions.Standard) {
+            callbacks {
+                longClick {
+                    onEvent { event ->
+                        event.position?.let { position ->
+                            val lng = position.longitude
+                            val lat = position.latitude
+                            Log.d("ARASH", "lat: $lat lng: $lng")
+                            searchAddressViewModel.poiStats(lat, lng)
+                            searchAddressViewModel.irisStats(lat, lng)
+                            showPoiInfoDialog = true
+                        }
+
+                        ClickResult.Consume
+                    }
+                }
+            }
+        },
+        cameraConstraints = CameraConstraints {
+            boundingBox = franceBounds
+        },
+        overlay = {
+            Box(
+                modifier = modifier.safeDrawingPadding().padding(8.dp).fillMaxSize()
+            ) {
                 Surface(modifier = Modifier.align(Alignment.TopCenter)) {
                     Text(text = mapState.cameraPosition.zoom.toString())
                 }
-                ScaleBar(
-                    this.mapState.viewport?.metersPerDpAtTarget ?: 0.0,
-                    modifier = Modifier.align(Alignment.BottomStart),
-                ) // (1)!
                 Column(
                     modifier = Modifier.align(Alignment.BottomEnd),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    with(overlayScope) {
-                        CompassButton(
-                            style = CompassDefaults.style()
-                                .copy(containerColor = Color.Gray.copy(alpha = 0.8f))
-                        )
-                    }
+                    CompassButton(
+                        style = CompassDefaults.style()
+                            .copy(containerColor = Color.White.copy(alpha = 0.8f))
+                    )
                     OverlayButton(
                         icon = R.drawable.my_location_24px,
                         onClick = {
                             locationState.lastLocation?.let {
                                 scope.launch {
-                                    this@MaplibreMap.mapState.animateCameraPosition(
-                                        CameraPosition(
-                                            target = it.position,
+                                    mapState.animateCamera(
+                                        CameraUpdate(
+                                            center = it.position,
                                             zoom = 15.0
                                         )
                                     )
@@ -325,13 +341,71 @@ fun MainScreen(
                         }
                     )
                 }
-                OverlayButton(
-                    icon = R.drawable.search_24px,
+                Column(
                     modifier = Modifier.align(Alignment.TopStart),
-                    onClick = {
-                        showSearchAddressDialog = true
+                    horizontalAlignment = Alignment.Start,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    OverlayButton(
+                        icon = R.drawable.search_24px,
+                        onClick = {
+                            showSearchAddressDialog = true
+                        }
+                    )
+                    when{
+                        statistics == Statistics.ValeurFonciere || markers.valeurFonciere -> {
+                            Selector(
+                                items = referenceYears,
+                                selectedItem = preferences.referenceYear,
+                                onSelectionChange = {
+                                    scope.launch {
+                                        settingsViewModel.setPreferences(
+                                            preferences.copy(
+                                                referenceYear = it
+                                            )
+                                        )
+                                    }
+                                }
+                            )
+                            Selector(
+                                items = typesLogement,
+                                selectedItem = preferences.typeLogement,
+                                onSelectionChange = {
+                                    scope.launch {
+                                        settingsViewModel.setPreferences(
+                                            preferences.copy(
+                                                typeLogement = it
+                                            )
+                                        )
+                                    }
+                                },
+                            )
+                        }
+
+                        else -> {}
                     }
-                )
+                }
+
+                if (statistics != Statistics.None) {
+                    val (colors, labels) = when (statistics) {
+                        Statistics.WaterQuality -> Pair(waterColors, waterLabels)
+                        Statistics.ValeurFonciere -> Pair(defaultStatisticsColors, valeurFonciereLabels)
+                        Statistics.Poverty -> Pair(defaultStatisticsColors, povertyLabels)
+                        Statistics.Population -> Pair(defaultStatisticsColors, populationLabels)
+                        else -> Pair(defaultStatisticsColors, defaultLabels)
+                    }
+                    OverlayBox(
+                        modifier = Modifier.align(Alignment.BottomStart),
+                        shape = RoundedCornerShape(4.dp),
+                        contentPadding = PaddingValues(4.dp)
+                    ) {
+                        VerticalLevelIndicator(
+                            modifier = Modifier.padding(0.dp),
+                            colors = colors,
+                            labels = labels,
+                        )
+                    }
+                }
 
                 Column(
                     modifier = Modifier.align(Alignment.TopEnd),
@@ -351,51 +425,60 @@ fun MainScreen(
                         }
                     )
                 }
-            },
-        )
+            }
+        }
+    )
 
-        if (showSearchAddressDialog) {
-            SearchAddressDialog(
-                searchAddressViewModel = searchAddressViewModel,
-                onDismiss = { showSearchAddressDialog = false },
-                onSelect = { lat, lng ->
-                    keyboardController?.hide()
-                    showSearchAddressDialog = false
-                    scope.launch {
-                        mapState.animateCameraPosition(
-                            CameraPosition(
-                                target = Position(latitude = lat, longitude = lng),
-                                zoom = 16.0
-                            )
+    if (showSearchAddressDialog) {
+        SearchAddressDialog(
+            searchAddressViewModel = searchAddressViewModel,
+            onDismiss = { showSearchAddressDialog = false },
+            onSelect = { address ->
+                searchAddressViewModel.updatePoi(address)
+                searchAddressViewModel.irisStats(address.lat, address.lng)
+                keyboardController?.hide()
+                showSearchAddressDialog = false
+                scope.launch {
+                    mapState.animateCamera(
+                        CameraUpdate(
+                            center = Position(latitude = address.lat, longitude = address.lng),
+                            zoom = 16.0
                         )
-                    }
+                    )
                 }
-            )
-        }
-        if (showMarkerInfoDialog) {
-            MarkerInfoDialog(
-                markerInfoState = markerInfoState,
-                onDismiss = { showMarkerInfoDialog = false })
-        }
-        if (showLayersSelectDialog) {
-            LayersSelectDialog(
-                settingsViewModel = settingsViewModel,
-                onDismiss = { showLayersSelectDialog = false }
-            )
-        }
+            }
+        )
+    }
+    if (showMarkerInfoDialog) {
+        MarkerInfoDialog(
+            markerInfoState = markerInfoState,
+            onDismiss = { showMarkerInfoDialog = false })
+    }
+    if (showLayersSelectDialog) {
+        LayersSelectDialog(
+            settingsViewModel = settingsViewModel,
+            onDismiss = { showLayersSelectDialog = false }
+        )
+    }
 
-        if (showSettingsDialog) {
-            SettingsDialog(
-                settingsViewModel = settingsViewModel,
-                onDismiss = { showSettingsDialog = false }
-            )
-        }
+    if (showSettingsDialog) {
+        SettingsDialog(
+            settingsViewModel = settingsViewModel,
+            onDismiss = { showSettingsDialog = false }
+        )
+    }
 
-        if (showIrisInfoDialog) {
-            IrisInfoDialog(
-                mapViewModel = mapViewModel,
-                onDismiss = { showIrisInfoDialog = false }
-            )
-        }
+    if (showIrisInfoDialog) {
+        IrisInfoDialog(
+            searchAddressViewModel = searchAddressViewModel,
+            onDismiss = { showIrisInfoDialog = false }
+        )
+    }
+
+    if (showPoiInfoDialog) {
+        PoiInfoDialog(
+            searchAddressViewModel = searchAddressViewModel,
+            onDismiss = { showPoiInfoDialog = false }
+        )
     }
 }

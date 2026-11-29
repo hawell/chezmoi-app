@@ -13,32 +13,8 @@ import org.chordsoft.chezmoi.data.sources.GeoJsonDataSource
 import org.chordsoft.chezmoi.data.sources.Layers
 import org.chordsoft.chezmoi.data.sources.Markers
 import org.chordsoft.chezmoi.data.sources.ZoomLevel
-import org.maplibre.spatialk.geojson.Position
 
 class MapViewModel: ViewModel() {
-
-    data class Pin(
-        val id: Int,
-        val label: String,
-        val position: Position,
-        val count: Int
-    )
-
-    enum class MarkerType {
-        Unknown,
-        RplsMarker,
-        CadastreParcelle,
-        ValeurFonciere,
-        Permis,
-        PollutedSite,
-        Education,
-        Health,
-        Sports,
-        Culture,
-        Commerce,
-        PublicService,
-        Transport
-    }
 
     data class MarkerInfoItem(
         val id: String = "",
@@ -46,24 +22,14 @@ class MapViewModel: ViewModel() {
     )
 
     data class MarkerInfo(
-        val type: MarkerType = MarkerType.Unknown,
+        val title: String = "",
+        val icon: Int = 0,
         val items: List<MarkerInfoItem> = emptyList()
     )
     private val _markerInfo = MutableStateFlow(MarkerInfo())
     val markerInfo: StateFlow<MarkerInfo> = _markerInfo
     fun updateMarkerInfo(markerInfo: MarkerInfo) {
         _markerInfo.value = markerInfo
-    }
-
-    data class IrisInfo(
-        val id: String = "",
-        val name: String = "",
-        val commune: String = ""
-    )
-    private val _irisInfo = MutableStateFlow(IrisInfo())
-    val irisInfo: StateFlow<IrisInfo> = _irisInfo
-    fun updateIrisInfo(irisInfo: IrisInfo) {
-        _irisInfo.value = irisInfo
     }
 
     private val rplsSource = GeoJsonDataSource(

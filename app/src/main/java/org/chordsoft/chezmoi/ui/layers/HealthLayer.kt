@@ -27,7 +27,6 @@ import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.sources.VectorTileSource
 import org.maplibre.spatialk.geojson.Feature.Companion.getStringProperty
-import kotlin.collections.listOf
 
 @Composable
 fun HealthLayer(
@@ -76,11 +75,12 @@ fun HealthLayer(
         textOpacity = const(1f),
         onClick = { features ->
             val value = listOf(
-                "Nom: ${features[0].properties?.get("name")}",
-                "Category: ${features[0].properties?.get("category")}",
+                "Nom: ${features[0].getStringProperty("name") ?: "-"}",
+                "Category: ${features[0].getStringProperty("category") ?: "-"}",
             )
             mapViewModel.updateMarkerInfo(MapViewModel.MarkerInfo(
-                type = MapViewModel.MarkerType.Health,
+                title = "Santé",
+                icon = R.drawable.health_cross_24px,
                 items = listOf(
                     MapViewModel.MarkerInfoItem(
                         id = features[0].getStringProperty("id")?: "",

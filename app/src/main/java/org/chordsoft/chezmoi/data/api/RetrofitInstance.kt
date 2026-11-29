@@ -7,12 +7,17 @@ import okhttp3.Response
 import retrofit2.Invocation
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.time.Duration
 
 object RetrofitInstance {
     //private const val BASE_URL = "https://chezmoi-api.chordsoft.org/"
     private const val BASE_URL = "http://192.168.1.34:4000/"
     val api: ApiService by lazy {
         val okHttpClient = OkHttpClient.Builder()
+            .callTimeout(Duration.ofSeconds(180))
+            .connectTimeout(Duration.ofSeconds(180))
+            .readTimeout(Duration.ofSeconds(180))
+            .writeTimeout(Duration.ofSeconds(180))
             .addInterceptor(RetrofitInvocationLoggingInterceptor())
             .addInterceptor { chain ->
                 val request = chain.request()

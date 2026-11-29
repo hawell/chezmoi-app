@@ -27,7 +27,6 @@ import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.sources.VectorTileSource
 import org.maplibre.spatialk.geojson.Feature.Companion.getStringProperty
-import kotlin.collections.listOf
 
 @Composable
 fun EducationLayer(
@@ -76,12 +75,13 @@ fun EducationLayer(
         textOpacity = const(1f),
         onClick = { features ->
             val value = listOf(
-                "Nom: ${features[0].properties?.get("name")}",
-                "Denomination: ${features[0].properties?.get("denomination")}",
-                "Secteur: ${features[0].properties?.get("sector")}",
+                "Nom: ${features[0].getStringProperty("name") ?: "-"}",
+                "Denomination: ${features[0].getStringProperty("denomination") ?: "-"}",
+                "Secteur: ${features[0].getStringProperty("sector") ?: "-"}",
             )
             mapViewModel.updateMarkerInfo(MapViewModel.MarkerInfo(
-                type = MapViewModel.MarkerType.Education,
+                title = "Éducation",
+                icon = R.drawable.school_24px,
                 items = listOf(
                     MapViewModel.MarkerInfoItem(
                         id = features[0].getStringProperty("id")?: "",

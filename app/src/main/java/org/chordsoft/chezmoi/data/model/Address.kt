@@ -15,6 +15,8 @@ data class Address(
     val city: String,
     @SerializedName("postal_code")
     val postalCode: String,
-    @SerializedName("score")
-    val score: Double,
+    @SerializedName("parcelle_id")
+    val parcelId: String,
+    @SerializedName("parcelle_geom")
+    val parcelGeom: String
 )

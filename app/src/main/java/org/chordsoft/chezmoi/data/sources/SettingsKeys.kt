@@ -7,4 +7,5 @@ object SettingsKeys {
     val MARKERS = stringPreferencesKey("markers")
     val STYLE = stringPreferencesKey("style")
     val STATISTICS = stringPreferencesKey("Statistics")
+    val PREFERENCES = stringPreferencesKey("preferences")
 }

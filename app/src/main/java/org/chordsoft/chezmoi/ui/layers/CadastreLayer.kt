@@ -3,6 +3,7 @@ package org.chordsoft.chezmoi.ui.layers
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import org.chordsoft.chezmoi.R
 import org.chordsoft.chezmoi.viewmodel.MapViewModel
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.interaction.ClickResult
@@ -48,17 +49,18 @@ fun CadastreLayer(
         opacity = const(0f),
         onClick = { features ->
             val value = listOf(
-                "contenance: ${features[0].properties?.get("contenance")}",
-                "id: ${features[0].properties?.get("id")}",
-                "commune: ${features[0].properties?.get("commune")}",
-                "prefix: ${features[0].properties?.get("prefix")}",
-                "section: ${features[0].properties?.get("section")}",
-                "numero: ${features[0].properties?.get("numero")}",
-                "updated: ${features[0].properties?.get("updated")}",
-                "created: ${features[0].properties?.get("created")}",
+                "contenance: ${features[0].getStringProperty("contenance") ?: "-"}",
+                "id: ${features[0].getStringProperty("id") ?: "-"}",
+                "commune: ${features[0].getStringProperty("commune") ?: "-"}",
+                "prefix: ${features[0].getStringProperty("prefix") ?: "-"}",
+                "section: ${features[0].getStringProperty("section") ?: "-"}",
+                "numero: ${features[0].getStringProperty("numero") ?: "-"}",
+                "updated: ${features[0].getStringProperty("updated") ?: "-"}",
+                "created: ${features[0].getStringProperty("created") ?: "-"}",
             )
             mapViewModel.updateMarkerInfo(MapViewModel.MarkerInfo(
-                type = MapViewModel.MarkerType.CadastreParcelle,
+                title = "Cadastre",
+                icon = R.drawable.domain_24px,
                 items = listOf(
                     MapViewModel.MarkerInfoItem(
                         id = features[0].getStringProperty("id")?: "",

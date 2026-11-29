@@ -56,7 +56,8 @@ fun EquipmentsLayer(
         val source: VectorTileSource,
         val layer: String,
         val enabled: Boolean,
-        val markerType: MapViewModel.MarkerType
+        val title: String,
+        val icon: Int
     )
     val equipmentLayers = listOf(
         EquipmentLayer(
@@ -72,7 +73,8 @@ fun EquipmentsLayer(
             source = cultureSource,
             layer = "equipements_culturels",
             enabled = markers.culture && markers.cultureMarkers.library,
-            markerType = MapViewModel.MarkerType.Culture
+            title = "Bibliothèque",
+            icon = R.drawable.book_ribbon_24px,
         ),
         EquipmentLayer(
             category = "culture",
@@ -87,7 +89,8 @@ fun EquipmentsLayer(
             source = cultureSource,
             layer = "equipements_culturels",
             enabled = markers.culture && markers.cultureMarkers.cinemaTheatre,
-            markerType = MapViewModel.MarkerType.Culture
+            title = "Cinéma",
+            icon = R.drawable.theater_comedy_24px
         ),
         EquipmentLayer(
             category = "culture",
@@ -102,7 +105,8 @@ fun EquipmentsLayer(
             source = cultureSource,
             layer = "equipements_culturels",
             enabled = markers.culture && markers.cultureMarkers.music,
-            markerType = MapViewModel.MarkerType.Culture
+            title = "Musique",
+            icon = R.drawable.music_note_2_24px,
         ),
         EquipmentLayer(
             category = "culture",
@@ -117,7 +121,8 @@ fun EquipmentsLayer(
             source = cultureSource,
             layer = "equipements_culturels",
             enabled = markers.culture && markers.cultureMarkers.park,
-            markerType = MapViewModel.MarkerType.Culture
+            title = "Parc",
+            icon = R.drawable.park_24px,
         ),
         EquipmentLayer(
             category = "culture",
@@ -132,7 +137,8 @@ fun EquipmentsLayer(
             source = cultureSource,
             layer = "equipements_culturels",
             enabled = markers.culture && markers.cultureMarkers.museum,
-            markerType = MapViewModel.MarkerType.Culture
+            title = "Musée",
+            icon = R.drawable.wall_art_24px,
         ),
         EquipmentLayer(
             category = "culture",
@@ -147,7 +153,8 @@ fun EquipmentsLayer(
             source = cultureSource,
             layer = "equipements_culturels",
             enabled = markers.culture && markers.cultureMarkers.center,
-            markerType = MapViewModel.MarkerType.Culture
+            title = "Centre",
+            icon = R.drawable.account_balance_24px,
         ),
         EquipmentLayer(
             category = "commerce",
@@ -162,7 +169,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.commerce && markers.commerceMarkers.store,
-            markerType = MapViewModel.MarkerType.Commerce
+            title = "Marché",
+            icon = R.drawable.shopping_cart_24px,
         ),
         EquipmentLayer(
             category = "commerce",
@@ -177,7 +185,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.commerce && markers.commerceMarkers.restaurant,
-            markerType = MapViewModel.MarkerType.Commerce
+            title = "Restaurant",
+            icon = R.drawable.restaurant_24px,
         ),
         EquipmentLayer(
             category = "commerce",
@@ -192,7 +201,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.commerce && markers.commerceMarkers.boulangerie,
-            markerType = MapViewModel.MarkerType.Commerce
+            title = "Boulangerie",
+            icon = R.drawable.bakery_dining_24px,
         ),
         EquipmentLayer(
             category = "commerce",
@@ -207,7 +217,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.commerce && markers.commerceMarkers.boucherie,
-            markerType = MapViewModel.MarkerType.Commerce
+            title = "Boucherie",
+            icon = R.drawable.yakitori_24px,
         ),
         EquipmentLayer(
             category = "commerce",
@@ -222,7 +233,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.commerce && markers.commerceMarkers.fish,
-            markerType = MapViewModel.MarkerType.Commerce
+            title = "Fruits",
+            icon = R.drawable.set_meal_24px,
         ),
         EquipmentLayer(
             category = "commerce",
@@ -237,7 +249,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.commerce && markers.commerceMarkers.fish,
-            markerType = MapViewModel.MarkerType.Commerce
+            title = "Poissons",
+            icon = R.drawable.set_meal_24px,
         ),
         EquipmentLayer(
             category = "commerce",
@@ -252,7 +265,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.commerce && markers.commerceMarkers.other,
-            markerType = MapViewModel.MarkerType.Commerce
+            title = "Aliments",
+            icon = R.drawable.grocery_24px,
         ),
         EquipmentLayer(
             category = "transport",
@@ -267,7 +281,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.transport && markers.transportMarkers.station,
-            markerType = MapViewModel.MarkerType.Transport
+            title = "Gare",
+            icon = R.drawable.train_24px,
         ),
         EquipmentLayer(
             category = "transport",
@@ -282,7 +297,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.transport && markers.transportMarkers.taxi,
-            markerType = MapViewModel.MarkerType.Transport
+            title = "Taxi",
+            icon = R.drawable.local_taxi_24px,
         ),
         EquipmentLayer(
             category = "transport",
@@ -297,7 +313,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.transport && markers.transportMarkers.electricCharge,
-            markerType = MapViewModel.MarkerType.Transport
+            title = "Station électriaue",
+            icon = R.drawable.ev_station_24px,
         ),
         EquipmentLayer(
             category = "transport",
@@ -312,7 +329,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.transport && markers.transportMarkers.gasStation,
-            markerType = MapViewModel.MarkerType.Transport
+            title = "Station-service",
+            icon = R.drawable.local_gas_station_24px,
         ),
         EquipmentLayer(
             category = "public service",
@@ -327,7 +345,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.publicService && markers.publicServiceMarkers.police,
-            markerType = MapViewModel.MarkerType.PublicService
+            title = "Police",
+            icon = R.drawable.local_police_24px,
         ),
         EquipmentLayer(
             category = "public service",
@@ -342,7 +361,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.publicService && markers.publicServiceMarkers.admin,
-            markerType = MapViewModel.MarkerType.PublicService
+            title = "Administration",
+            icon = R.drawable.corporate_fare_24px,
         ),
         EquipmentLayer(
             category = "public service",
@@ -357,7 +377,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.publicService && markers.publicServiceMarkers.wasteDisposal,
-            markerType = MapViewModel.MarkerType.PublicService
+            title = "Déchèterie",
+            icon = R.drawable.recycling_24px,
         ),
         EquipmentLayer(
             category = "public service",
@@ -372,7 +393,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.publicService && markers.publicServiceMarkers.post,
-            markerType = MapViewModel.MarkerType.PublicService
+            title = "Post",
+            icon = R.drawable.local_post_office_24px,
         ),
         EquipmentLayer(
             category = "public service",
@@ -387,7 +409,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.publicService && markers.publicServiceMarkers.bank,
-            markerType = MapViewModel.MarkerType.PublicService
+            title = "Banque",
+            icon = R.drawable.savings_24px,
         ),
         EquipmentLayer(
             category = "education",
@@ -402,7 +425,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.education && markers.educationMarkers.preschool,
-            markerType = MapViewModel.MarkerType.Education
+            title = "École maternelle",
+            icon = R.drawable.school_24px,
         ),
         EquipmentLayer(
             category = "education",
@@ -417,7 +441,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.education && markers.educationMarkers.primarySchool,
-            markerType = MapViewModel.MarkerType.Education
+            title = "École primaire",
+            icon = R.drawable.school_24px,
         ),
         EquipmentLayer(
             category = "education",
@@ -432,7 +457,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.education && markers.educationMarkers.elementarySchool,
-            markerType = MapViewModel.MarkerType.Education
+            title = "École élémentaire",
+            icon = R.drawable.school_24px,
         ),
         EquipmentLayer(
             category = "education",
@@ -447,7 +473,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.education && markers.educationMarkers.middleSchool,
-            markerType = MapViewModel.MarkerType.Education
+            title = "Collège",
+            icon = R.drawable.school_24px,
         ),
         EquipmentLayer(
             category = "education",
@@ -462,7 +489,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.education && markers.educationMarkers.highSchool,
-            markerType = MapViewModel.MarkerType.Education
+            title = "Lycée",
+            icon = R.drawable.school_24px,
         ),
         EquipmentLayer(
             category = "education",
@@ -477,7 +505,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.education && markers.educationMarkers.daycare,
-            markerType = MapViewModel.MarkerType.Education
+            title = "Crèche",
+            icon = R.drawable.child_care_24px,
         ),
         EquipmentLayer(
             category = "education",
@@ -492,7 +521,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.education && markers.educationMarkers.childCenter,
-            markerType = MapViewModel.MarkerType.Education
+            title = "Centre socieux",
+            icon = R.drawable.child_hat_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -507,7 +537,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.practice,
-            markerType = MapViewModel.MarkerType.Health
+            title = "Cabinet médical",
+            icon = R.drawable.stethoscope_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -522,7 +553,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.pharmacy,
-            markerType = MapViewModel.MarkerType.Health
+            title = "Pharmacie",
+            icon = R.drawable.local_pharmacy_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -537,7 +569,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.urgence,
-            markerType = MapViewModel.MarkerType.Health
+            title = "Urgence",
+            icon = R.drawable.emergency_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -552,7 +585,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.center,
-            markerType = MapViewModel.MarkerType.Health
+            title = "Centre médical",
+            icon = R.drawable.home_health_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -567,7 +601,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.dentist,
-            markerType = MapViewModel.MarkerType.Health
+            title = "Dentiste",
+            icon = R.drawable.dentistry_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -582,7 +617,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.pediatrician,
-            markerType = MapViewModel.MarkerType.Health
+            title = "pédiatre",
+            icon = R.drawable.pediatrics_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -597,7 +633,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.maternity,
-            markerType = MapViewModel.MarkerType.Health
+            title = "Maternité",
+            icon = R.drawable.pregnancy_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -612,7 +649,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.laboratory,
-            markerType = MapViewModel.MarkerType.Health
+            title = "Laboratoire",
+            icon = R.drawable.bloodtype_24px,
         ),
         EquipmentLayer(
             category = "health",
@@ -627,7 +665,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.health && markers.healthMarkers.physiotherapy,
-            markerType = MapViewModel.MarkerType.Health
+            title = "Physiothérapie",
+            icon = R.drawable.physical_therapy_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -642,7 +681,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.water,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Sports nautiques",
+            icon = R.drawable.pool_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -657,7 +697,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.tennis,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Tennis",
+            icon = R.drawable.sports_tennis_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -672,7 +713,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.golf,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Golf",
+            icon = R.drawable.golf_course_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -687,7 +729,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.group,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Sports de groupe",
+            icon = R.drawable.group_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -702,7 +745,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.fitness,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Fitness",
+            icon = R.drawable.fitness_center_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -717,7 +761,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.martial,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Arts martiaux",
+            icon = R.drawable.sports_martial_arts_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -732,7 +777,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.ski,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "ski",
+            icon = R.drawable.downhill_skiing_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -747,7 +793,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.ice,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Sports sur glace",
+            icon = R.drawable.ice_skating_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -762,7 +809,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.outdoor,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Activités de plein air",
+            icon = R.drawable.outdoor_garden_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -777,7 +825,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.track,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Race",
+            icon = R.drawable.sports_motorsports_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -792,7 +841,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.bicycle,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Velo",
+            icon = R.drawable.directions_bike_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -807,7 +857,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.skate,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Skate",
+            icon = R.drawable.roller_skating_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -822,7 +873,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.boules,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Boulodrome",
+            icon = R.drawable.circle_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -837,7 +889,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.bowling,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Bowling",
+            icon = R.drawable.sports_golf_24px,
         ),
         EquipmentLayer(
             category = "sports",
@@ -852,7 +905,8 @@ fun EquipmentsLayer(
             source = equipmentsSource,
             layer = "equipments",
             enabled = markers.sports && markers.sportsMarkers.other,
-            markerType = MapViewModel.MarkerType.Sports
+            title = "Autre Sports",
+            icon = R.drawable.directions_run_24px,
         ),
     )
 
@@ -884,10 +938,11 @@ fun EquipmentsLayer(
             textOpacity = const(1f),
             onClick = { features ->
                 val value = listOf(
-                    "Nom: ${features[0].properties?.get("name")}",
+                    "Nom: ${features[0].getStringProperty("name") ?: "-"}",
                 )
                 mapViewModel.updateMarkerInfo(MapViewModel.MarkerInfo(
-                    type = layer.markerType,
+                    title = layer.title,
+                    icon = layer.icon,
                     items = listOf(
                         MapViewModel.MarkerInfoItem(
                             id = features[0].getStringProperty("id")?: "",

@@ -8,28 +8,31 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonPrimitive
+import org.chordsoft.chezmoi.data.sources.Preferences
 import org.chordsoft.chezmoi.data.sources.Statistics
-import org.chordsoft.chezmoi.viewmodel.MapViewModel
+import org.chordsoft.chezmoi.data.sources.defaultStatisticsColors
+import org.chordsoft.chezmoi.data.sources.waterColors
+import org.chordsoft.chezmoi.viewmodel.SearchAddressViewModel
 import org.chordsoft.chezmoi.viewmodel.SettingsViewModel
-import org.maplibre.compose.camera.CameraPosition
-import org.maplibre.compose.expressions.dsl.case
+import org.maplibre.compose.camera.CameraUpdate
+import org.maplibre.compose.expressions.dsl.asNumber
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.feature
-import org.maplibre.compose.expressions.dsl.switch
+import org.maplibre.compose.expressions.dsl.step
 import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.FeaturesClickHandler
 import org.maplibre.compose.layers.FillLayer
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.sources.VectorTileSource
+import org.maplibre.spatialk.geojson.Feature.Companion.getDoubleProperty
+import org.maplibre.spatialk.geojson.Feature.Companion.getIntProperty
 import org.maplibre.spatialk.geojson.Position
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun AdminLayer(
-    mapViewModel: MapViewModel,
+    searchAddressViewModel: SearchAddressViewModel,
     sources:  Map<String, VectorTileSource>,
     settingsViewModel: SettingsViewModel,
     mapState: MapState,
@@ -38,19 +41,20 @@ fun AdminLayer(
     val scope = rememberCoroutineScope()
     val layers by settingsViewModel.layers.collectAsStateWithLifecycle()
     val statistics by settingsViewModel.statistics.collectAsStateWithLifecycle()
+    val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
     if (!layers.limiteAdministrative && statistics == Statistics.None) return
 
     val defaultOnClick: FeaturesClickHandler = { features ->
         Log.d("ARASH", features[0].properties.toString())
 
-        val centerLat = ((features[0].properties?.get("center_lat") ?: 0) as JsonPrimitive).content.toDouble()
-        val centerLong = ((features[0].properties?.get("center_long") ?: 0) as JsonPrimitive).content.toDouble()
+        val centerLat = features[0].getDoubleProperty("center_lat") ?: 0.0
+        val centerLong = features[0].getDoubleProperty("center_long") ?: 0.0
         scope.launch {
-            mapState.animateCameraPosition(
-                CameraPosition(
-                    target = Position(longitude = centerLong, latitude = centerLat),
+            mapState.animateCamera(
+                CameraUpdate(
+                    center = Position(longitude = centerLong, latitude = centerLat),
                     zoom = mapState.cameraPosition.zoom + 2.0
-                ), duration = 500.milliseconds
+                )
             )
         }
         ClickResult.Consume
@@ -64,7 +68,8 @@ fun AdminLayer(
         minZoom = 4f,
         maxZoom = 6f,
         statistics = statistics,
-        onClick = defaultOnClick
+        onClick = defaultOnClick,
+        preferences = preferences
     )
 
     BorderLayer(
@@ -75,7 +80,8 @@ fun AdminLayer(
         minZoom = 6f,
         maxZoom = 10f,
         statistics = statistics,
-        onClick = defaultOnClick
+        onClick = defaultOnClick,
+        preferences = preferences
     )
 
     BorderLayer(
@@ -86,7 +92,8 @@ fun AdminLayer(
         minZoom = 10f,
         maxZoom = 15f,
         statistics = statistics,
-        onClick = defaultOnClick
+        onClick = defaultOnClick,
+        preferences = preferences
     )
 
     BorderLayer(
@@ -97,7 +104,8 @@ fun AdminLayer(
         minZoom = 10f,
         maxZoom = 13f,
         statistics = statistics,
-        onClick = defaultOnClick
+        onClick = defaultOnClick,
+        preferences = preferences
     )
 
     BorderLayer(
@@ -108,18 +116,54 @@ fun AdminLayer(
         minZoom = 13f,
         maxZoom = 16f,
         statistics = statistics,
+        preferences = preferences,
         onClick = { features ->
             Log.d("ARASH", features[0].properties.toString())
-            val irisInfo = MapViewModel.IrisInfo(
-                id = features[0].id.toString(),
-                name = features[0].properties?.get("nom_officiel")?.jsonPrimitive?.content ?: "-",
-                commune = features[0].properties?.get("nom_commune")?.jsonPrimitive?.content ?: "-"
-            )
-            mapViewModel.updateIrisInfo(irisInfo)
+            val id = features[0].getIntProperty("id") ?: 0
+            searchAddressViewModel.irisStats(id)
             onIrisClick()
             ClickResult.Consume
         }
     )
+    if (statistics == Statistics.WaterQuality) {
+        CircleLayer(
+            id = "communes-water-circle-layer",
+            source = sources["communes_admin"]!!,
+            sourceLayer = "communes-center",
+            radius = const(7.dp),
+
+            color = step(
+                input = feature["water_score"].asNumber(),
+                fallback = const(Color.White),
+                1 to const(waterColors[0]),
+                2 to const(waterColors[1]),
+                3 to const(waterColors[2]),
+                4 to const(waterColors[3]),
+                5 to const(waterColors[4]),
+                6 to const(waterColors[5]),
+                7 to const(waterColors[6]),
+                8 to const(waterColors[7]),
+                9 to const(waterColors[8]),
+                10 to const(waterColors[9]),
+            ),
+
+            strokeColor = const(Color.White),
+            strokeWidth = const(1.dp),
+            minZoom = 9f,
+            maxZoom = 12f,
+            onClick = { ClickResult.Consume }
+        )
+        ScoreLayer(
+            id = "communes-water-fill-layer",
+            source = sources["communes_admin"]!!,
+            sourceLayer = "communes",
+            featureName = "water_score",
+            colors = waterColors,
+            minZoom = 12f,
+            maxZoom = 17f,
+            onClick = { ClickResult.Consume }
+        )
+    }
 }
 
 
@@ -132,6 +176,7 @@ fun BorderLayer(
     minZoom: Float,
     maxZoom: Float,
     statistics: Statistics,
+    preferences: Preferences,
     onClick: FeaturesClickHandler? = null,
 ) {
     when (statistics) {
@@ -162,6 +207,16 @@ fun BorderLayer(
             maxZoom = maxZoom,
             onClick = onClick
         )
+        Statistics.ValeurFonciere -> ScoreLayer(
+            id = "$id-fill",
+            source = source,
+            sourceLayer = sourceLayer,
+            featureName = "valeur_fonciere_${preferences.typeLogement.value}_${preferences.referenceYear}_score",
+            minZoom = minZoom,
+            maxZoom = maxZoom,
+            onClick = onClick
+        )
+        Statistics.WaterQuality -> {}
     }
 
     if (borders) {
@@ -185,6 +240,7 @@ fun ScoreLayer(
     featureName: String,
     minZoom: Float,
     maxZoom: Float,
+    colors: List<Color> = defaultStatisticsColors,
     onClick: FeaturesClickHandler? = null,
 ) {
     FillLayer(
@@ -193,49 +249,19 @@ fun ScoreLayer(
         sourceLayer = sourceLayer,
         minZoom = minZoom,
         maxZoom = maxZoom,
-        color = switch(
-            input = feature[featureName],
-            case(
-                label = 1,
-                output = const(Color(0xFF, 0xF5, 0xF0))
-            ),
-            case(
-                label = 2,
-                output = const(Color(0xFE, 0xE0, 0xD2))
-            ),
-            case(
-                label = 3,
-                output = const(Color(0xFC, 0xC5, 0xC0))
-            ),
-            case(
-                label = 4,
-                output = const(Color(0xFA, 0x9F, 0xB5))
-            ),
-            case(
-                label = 5,
-                output = const(Color(0xF7, 0x68, 0xA1))
-            ),
-            case(
-                label = 6,
-                output = const(Color(0xDD, 0x34, 0x97))
-            ),
-            case(
-                label = 7,
-                output = const(Color(0xAE, 0x01, 0x7E))
-            ),
-            case(
-                label = 8,
-                output = const(Color(0x7A, 0x01, 0x77))
-            ),
-            case(
-                label = 9,
-                output = const(Color(0x49, 0x00, 0x6A))
-            ),
-            case(
-                label = 10,
-                output = const(Color(0x24, 0x00, 0x3D))
-            ),
-            fallback = const(Color.White)
+        color = step(
+            input = feature[featureName].asNumber(),
+            fallback = const(Color.White),
+            1 to const(colors[0]),
+            2 to const(colors[1]),
+            3 to const(colors[2]),
+            4 to const(colors[3]),
+            5 to const(colors[4]),
+            6 to const(colors[5]),
+            7 to const(colors[6]),
+            8 to const(colors[7]),
+            9 to const(colors[8]),
+            10 to const(colors[9]),
         ),
         opacity = const(0.7f),
         onClick = onClick

@@ -3,8 +3,11 @@ package org.chordsoft.chezmoi.data.api
 import com.google.gson.JsonElement
 import org.chordsoft.chezmoi.data.model.Address
 import org.chordsoft.chezmoi.data.model.HlmData
+import org.chordsoft.chezmoi.data.model.IrisStats
+import org.chordsoft.chezmoi.data.model.PoiStats
 import org.chordsoft.chezmoi.data.model.Rpls
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface ApiService {
@@ -75,4 +78,26 @@ interface ApiService {
         @Query("q")
         query: String
     ): ApiResponse<List<Address>>
+
+    @GET("iris_stats")
+    suspend fun irisStats(
+        @Query("lat")
+        lat: Double,
+        @Query("lng")
+        lng: Double
+    ): ApiResponse<IrisStats?>
+
+    @GET("iris_stats_by_id/{id}")
+    suspend fun getIris(
+        @Path("id")
+        id: Int
+    ): ApiResponse<IrisStats?>
+
+    @GET("poi_stats")
+    suspend fun poiStats(
+        @Query("lat")
+        lat: Double,
+        @Query("lng")
+        lng: Double
+    ): ApiResponse<PoiStats?>
 }

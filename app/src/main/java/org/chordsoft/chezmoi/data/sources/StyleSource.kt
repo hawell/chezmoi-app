@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.String
 
 val basicMapStyles = mapOf(
     "liberty" to Style("liberty", "asset://openfreemap-liberty.json", "Noto Sans Regular"),
