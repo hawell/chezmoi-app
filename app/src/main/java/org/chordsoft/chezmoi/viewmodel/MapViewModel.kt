@@ -7,7 +7,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.chordsoft.chezmoi.data.api.ApiResponse
 import org.chordsoft.chezmoi.data.api.RetrofitInstance
 import org.chordsoft.chezmoi.data.model.Rpls
 import org.chordsoft.chezmoi.data.sources.GeoJsonDataSource
@@ -107,12 +106,14 @@ class MapViewModel: ViewModel() {
             zoom >= 6.0 -> ZoomLevel.Department
             else -> ZoomLevel.Region
         }
-        irisTileSource.updateViewPort(south, west, north, east, zoom)
-        communesTileSource.updateViewPort(south, west, north, east, zoom)
-        arrondissementsTileSource.updateViewPort(south, west, north, east, zoom)
-        arrondissementsMunicipalTileSource.updateViewPort(south, west, north, east, zoom)
-        departementsTileSource.updateViewPort(south, west, north, east, zoom)
-        regionsTileSource.updateViewPort(south, west, north, east, zoom)
+        if (layers.limiteAdministrative) {
+            irisTileSource.updateViewPort(south, west, north, east, zoom)
+            communesTileSource.updateViewPort(south, west, north, east, zoom)
+            arrondissementsTileSource.updateViewPort(south, west, north, east, zoom)
+            arrondissementsMunicipalTileSource.updateViewPort(south, west, north, east, zoom)
+            departementsTileSource.updateViewPort(south, west, north, east, zoom)
+            regionsTileSource.updateViewPort(south, west, north, east, zoom)
+        }
     }
 
     suspend fun getRplsDetails(id: Int): Rpls? {

@@ -59,6 +59,7 @@ import org.chordsoft.chezmoi.ui.layers.GasLayer
 import org.chordsoft.chezmoi.ui.layers.PermisLayer
 import org.chordsoft.chezmoi.ui.layers.PoiLayer
 import org.chordsoft.chezmoi.ui.layers.PollutionLayer
+import org.chordsoft.chezmoi.ui.layers.RenouvellementLayer
 import org.chordsoft.chezmoi.ui.layers.RplsLayer
 import org.chordsoft.chezmoi.ui.layers.ValeurFonciereLayer
 import org.chordsoft.chezmoi.viewmodel.MapViewModel
@@ -134,7 +135,7 @@ fun MainScreen(
             "regions_admin", "regions_admin", "departements_admin", "arrondissements_admin", "arrondissements_municipal_admin",
             "communes_admin", "iris", "cadastre", "electricity", "permis_amenager", "permis_demolir", "permis_construire_non_residentiels",
             "permis_construire_residentiels", "rpls", "valeur_fonciere", "gas", "installations_industrielles", "culture",
-            "polluted_sites", "education", "health", "equipments"
+            "polluted_sites", "education", "health", "equipments", "renouvellement"
         ).associateWith { sourceName ->
             rememberVectorTileSource(
                 tiles = listOf(
@@ -164,6 +165,15 @@ fun MainScreen(
 
         PollutionLayer(
             visible = markers.pollution,
+            sources = sources,
+            mapViewModel = mapViewModel,
+            onMarkerClick = {
+                showMarkerInfoDialog = true
+            }
+        )
+
+        RenouvellementLayer(
+            visible = markers.renouvellement,
             sources = sources,
             mapViewModel = mapViewModel,
             onMarkerClick = {

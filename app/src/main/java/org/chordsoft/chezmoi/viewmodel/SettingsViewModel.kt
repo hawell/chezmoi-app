@@ -177,6 +177,13 @@ class SettingsViewModel(context: Context): ViewModel() {
                 get = markers.map { it.pollution },
                 set = { viewModelScope.launch { setMarkers(markers.value.copy(pollution = !markers.value.pollution))} },
             ),
+            SelectItem(
+                name = "Quartiers prioritaires de la politique de la ville",
+                icon = R.drawable.dangerous_24px,
+                type = SelectItem.Type.Check,
+                get = markers.map { it.renouvellement },
+                set = { viewModelScope.launch { setMarkers(markers.value.copy(renouvellement = !markers.value.renouvellement))} },
+            ),
         )
     )
 

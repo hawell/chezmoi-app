@@ -123,6 +123,7 @@ data class Markers(
     val gas: Boolean = false,
     val factories: Boolean = false,
     val pollution: Boolean = false,
+    val renouvellement: Boolean = false,
     val culture: Boolean = false,
     val cultureMarkers: CultureMarkers = CultureMarkers(),
     val education:  Boolean = false,
