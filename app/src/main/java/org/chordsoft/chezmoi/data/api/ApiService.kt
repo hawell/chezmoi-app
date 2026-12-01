@@ -67,6 +67,22 @@ interface ApiService {
         zoom: Float
     ): ApiResponse<JsonElement>
 
+    @GET("admin_tile2")
+    suspend fun getAdminTile2(
+        @Query("min_lng")
+        minLng: Double,
+        @Query("min_lat")
+        minLat: Double,
+        @Query("max_lng")
+        maxLng: Double,
+        @Query("max_lat")
+        maxLat: Double,
+        @Query("table")
+        table: String,
+        @Query("zoom")
+        zoom: Float
+    ): ApiResponse<JsonElement>
+
     @GET("rpls_details")
     suspend fun getRplsDetails(
         @Query("id")

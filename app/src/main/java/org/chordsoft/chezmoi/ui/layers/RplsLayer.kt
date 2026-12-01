@@ -44,7 +44,6 @@ fun RplsLayer(
     onMarkerClick: () -> Unit
 ) {
     if (!visible) return
-    val state by mapViewModel.rplsFlow.collectAsStateWithLifecycle()
     val style by settingsViewModel.style.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current

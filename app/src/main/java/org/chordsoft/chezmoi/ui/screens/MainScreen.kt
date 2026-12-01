@@ -50,7 +50,7 @@ import org.chordsoft.chezmoi.ui.dialogs.MarkerInfoDialog
 import org.chordsoft.chezmoi.ui.dialogs.PoiInfoDialog
 import org.chordsoft.chezmoi.ui.dialogs.SearchAddressDialog
 import org.chordsoft.chezmoi.ui.dialogs.SettingsDialog
-import org.chordsoft.chezmoi.ui.layers.AdminLayer
+import org.chordsoft.chezmoi.ui.layers.AdminLayer2
 import org.chordsoft.chezmoi.ui.layers.CadastreLayer
 import org.chordsoft.chezmoi.ui.layers.ElectricityLayer
 import org.chordsoft.chezmoi.ui.layers.EquipmentsLayer
@@ -142,11 +142,12 @@ fun MainScreen(
                 )
             )
         }
-        AdminLayer(
+        AdminLayer2(
             mapState = mapState,
             sources = sources,
             searchAddressViewModel = searchAddressViewModel,
             settingsViewModel = settingsViewModel,
+            mapViewModel = mapViewModel,
             onIrisClick = {
                 showIrisInfoDialog = true
             }

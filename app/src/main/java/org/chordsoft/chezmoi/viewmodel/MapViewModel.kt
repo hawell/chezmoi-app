@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.chordsoft.chezmoi.data.api.ApiResponse
 import org.chordsoft.chezmoi.data.api.RetrofitInstance
 import org.chordsoft.chezmoi.data.model.Rpls
 import org.chordsoft.chezmoi.data.sources.GeoJsonDataSource
@@ -32,15 +33,62 @@ class MapViewModel: ViewModel() {
         _markerInfo.value = markerInfo
     }
 
-    private val rplsSource = GeoJsonDataSource(
+    private val irisTileSource = GeoJsonDataSource(
         apiCall = { viewPort ->
-            api.getRpls(viewPort.south, viewPort.west, viewPort.north, viewPort.east, viewPort.zoom)
+            api.getAdminTile2(viewPort.south, viewPort.west, viewPort.north, viewPort.east, "iris", viewPort.zoom)
         },
+        minZoom = 13f,
+        maxZoom = 16f,
         scope = viewModelScope
     )
-    val rplsFlow = rplsSource.flow
+    val irisTileFlow = irisTileSource.flow
+    private val communesTileSource = GeoJsonDataSource(
+        apiCall = { viewPort ->
+            api.getAdminTile2(viewPort.south, viewPort.west, viewPort.north, viewPort.east, "communes", viewPort.zoom)
+        },
+        minZoom = 10f,
+        maxZoom = 15f,
+        scope = viewModelScope
+    )
+    val communesTileFlow = communesTileSource.flow
+    private val arrondissementsTileSource = GeoJsonDataSource(
+        apiCall = { viewPort ->
+            api.getAdminTile2(viewPort.south, viewPort.west, viewPort.north, viewPort.east, "arrondissements", viewPort.zoom)
+        },
+        minZoom = 13f,
+        maxZoom = 16f,
+        scope = viewModelScope
+    )
+    val arrondissementsTileFlow = arrondissementsTileSource.flow
+    private val arrondissementsMunicipalTileSource = GeoJsonDataSource(
+        apiCall = { viewPort ->
+            api.getAdminTile2(viewPort.south, viewPort.west, viewPort.north, viewPort.east, "arrondissements_municipal", viewPort.zoom)
+        },
+        minZoom = 10f,
+        maxZoom = 13f,
+        scope = viewModelScope
+    )
+    val arrondissementsMunicipalTileFlow = arrondissementsMunicipalTileSource.flow
+    private val departementsTileSource = GeoJsonDataSource(
+        apiCall = { viewPort ->
+            api.getAdminTile2(viewPort.south, viewPort.west, viewPort.north, viewPort.east, "departements", viewPort.zoom)
+        },
+        minZoom = 6f,
+        maxZoom = 10f,
+        scope = viewModelScope
+    )
+    val departementsTileFlow = departementsTileSource.flow
+    private val regionsTileSource = GeoJsonDataSource(
+        apiCall = { viewPort ->
+            api.getAdminTile2(viewPort.south, viewPort.west, viewPort.north, viewPort.east, "regions", viewPort.zoom)
+        },
+        minZoom = 4f,
+        maxZoom = 6f,
+        scope = viewModelScope
+    )
+    val regionsTileFlow = regionsTileSource.flow
 
-    private val _zoomLevel = MutableStateFlow(ZoomLevel.Tele)
+    private val _zoomLevel = MutableStateFlow(ZoomLevel.Commune)
     private val api = RetrofitInstance.api
 
     fun onCameraChange(
@@ -53,13 +101,18 @@ class MapViewModel: ViewModel() {
         markers: Markers
     ) {
         _zoomLevel.value = when {
-            zoom >= 15.0 -> ZoomLevel.Tele
-            zoom >= 13.0 -> ZoomLevel.Wide
-            else -> ZoomLevel.City
+            zoom > 16.0 -> ZoomLevel.Parcell
+            zoom >= 13.0 -> ZoomLevel.Iris
+            zoom >= 10.0 -> ZoomLevel.Commune
+            zoom >= 6.0 -> ZoomLevel.Department
+            else -> ZoomLevel.Region
         }
-        if (markers.rpls) {
-            rplsSource.updateViewPort(south, west, north, east, zoom)
-        }
+        irisTileSource.updateViewPort(south, west, north, east, zoom)
+        communesTileSource.updateViewPort(south, west, north, east, zoom)
+        arrondissementsTileSource.updateViewPort(south, west, north, east, zoom)
+        arrondissementsMunicipalTileSource.updateViewPort(south, west, north, east, zoom)
+        departementsTileSource.updateViewPort(south, west, north, east, zoom)
+        regionsTileSource.updateViewPort(south, west, north, east, zoom)
     }
 
     suspend fun getRplsDetails(id: Int): Rpls? {
