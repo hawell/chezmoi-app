@@ -164,6 +164,9 @@ fun <T, R : Comparable<R>> LineChart(
         validSeries.forEach { lineSeries ->
 
             val sortedData = lineSeries.data
+                .filter { (x, y) ->
+                    yToFloat(y) != 0f
+                }
                 .map { (x, y) ->
                     Triple(xToFloat(x), yToFloat(y), x to y)
                 }
@@ -286,7 +289,7 @@ fun ChartScreen() {
                 1 to 40,
                 2 to 35,
                 3 to 45,
-                4 to 42,
+                4 to 0,
                 5 to 50,
                 6 to 48
             )
@@ -301,7 +304,7 @@ fun ChartScreen() {
                 3 to 65,
                 4 to 58,
                 5 to 70,
-                6 to 68
+                6 to 0
             )
         )
     )
