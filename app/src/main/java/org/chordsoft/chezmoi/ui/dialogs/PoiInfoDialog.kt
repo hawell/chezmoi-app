@@ -32,6 +32,8 @@ import org.chordsoft.chezmoi.data.sources.SourceState
 import org.chordsoft.chezmoi.data.sources.defaultStatisticsColors
 import org.chordsoft.chezmoi.data.sources.populationLabels
 import org.chordsoft.chezmoi.data.sources.povertyLabels
+import org.chordsoft.chezmoi.data.sources.safetyLabels
+import org.chordsoft.chezmoi.data.sources.safetyStatisticsColors
 import org.chordsoft.chezmoi.data.sources.waterColors
 import org.chordsoft.chezmoi.data.sources.waterLabels
 import org.chordsoft.chezmoi.ui.components.ChartLegend
@@ -128,6 +130,42 @@ fun PoiInfoDialog(
                         ChartLegend(
                             series = chartSeries
                         )
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                        Text(
+                            text = "sécurité des personnes",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            HorizontalLevelIndicator(
+                                modifier = Modifier.width(200.dp).padding(bottom = 8.dp),
+                                colors = safetyStatisticsColors,
+                                startLabel = safetyLabels[0],
+                                endLabel = safetyLabels[9],
+                                currentLevel = (irisData.personalSafetyScore?.toFloat() ?: 0f) / 10f
+                            )
+                        }
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                        Text(
+                            text = "sécurité des biens",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            HorizontalLevelIndicator(
+                                modifier = Modifier.width(200.dp).padding(bottom = 8.dp),
+                                colors = safetyStatisticsColors,
+                                startLabel = safetyLabels[0],
+                                endLabel = safetyLabels[9],
+                                currentLevel = (irisData.propertySafetyScore?.toFloat() ?: 0f) / 10f
+                            )
+                        }
                         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                         Text(
                             text = "population",

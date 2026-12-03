@@ -1,6 +1,7 @@
 package org.chordsoft.chezmoi.data.api
 
 import com.google.gson.JsonElement
+import okhttp3.ResponseBody
 import org.chordsoft.chezmoi.data.model.Address
 import org.chordsoft.chezmoi.data.model.HlmData
 import org.chordsoft.chezmoi.data.model.IrisStats
@@ -9,6 +10,7 @@ import org.chordsoft.chezmoi.data.model.Rpls
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Url
 
 interface ApiService {
     @GET("hlm")
@@ -94,6 +96,14 @@ interface ApiService {
         @Query("q")
         query: String
     ): ApiResponse<List<Address>>
+
+    @GET
+    suspend fun searchAddress2(
+        @Url url: String,
+        @Query("q") query: String,
+        @Query("type") type: String = "housenumber",
+        @Query("limit") limit: Int = 5
+    ): GeoJsonResponse
 
     @GET("iris_stats")
     suspend fun irisStats(

@@ -12,6 +12,7 @@ import org.chordsoft.chezmoi.data.model.Rpls
 import org.chordsoft.chezmoi.data.sources.GeoJsonDataSource
 import org.chordsoft.chezmoi.data.sources.Layers
 import org.chordsoft.chezmoi.data.sources.Markers
+import org.chordsoft.chezmoi.data.sources.Statistics
 import org.chordsoft.chezmoi.data.sources.ZoomLevel
 
 class MapViewModel: ViewModel() {
@@ -97,8 +98,9 @@ class MapViewModel: ViewModel() {
         east: Double,
         zoom: Float,
         layers: Layers,
-        markers: Markers
-    ) {
+        markers: Markers,
+        statistics: Statistics,
+        ) {
         _zoomLevel.value = when {
             zoom > 16.0 -> ZoomLevel.Parcell
             zoom >= 13.0 -> ZoomLevel.Iris
@@ -106,14 +108,24 @@ class MapViewModel: ViewModel() {
             zoom >= 6.0 -> ZoomLevel.Department
             else -> ZoomLevel.Region
         }
-        if (layers.limiteAdministrative) {
-            irisTileSource.updateViewPort(south, west, north, east, zoom)
-            communesTileSource.updateViewPort(south, west, north, east, zoom)
-            arrondissementsTileSource.updateViewPort(south, west, north, east, zoom)
-            arrondissementsMunicipalTileSource.updateViewPort(south, west, north, east, zoom)
-            departementsTileSource.updateViewPort(south, west, north, east, zoom)
-            regionsTileSource.updateViewPort(south, west, north, east, zoom)
+        if (layers.limiteAdministrative || statistics != Statistics.None) {
+            updateViewPort(south, west, north, east, zoom)
         }
+    }
+
+    fun updateViewPort(
+        south: Double,
+        west: Double,
+        north: Double,
+        east: Double,
+        zoom: Float,
+    ) {
+        irisTileSource.updateViewPort(south, west, north, east, zoom)
+        communesTileSource.updateViewPort(south, west, north, east, zoom)
+        arrondissementsTileSource.updateViewPort(south, west, north, east, zoom)
+        arrondissementsMunicipalTileSource.updateViewPort(south, west, north, east, zoom)
+        departementsTileSource.updateViewPort(south, west, north, east, zoom)
+        regionsTileSource.updateViewPort(south, west, north, east, zoom)
     }
 
     suspend fun getRplsDetails(id: Int): Rpls? {

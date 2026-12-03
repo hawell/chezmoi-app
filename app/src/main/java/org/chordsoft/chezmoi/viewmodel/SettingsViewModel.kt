@@ -958,6 +958,13 @@ class SettingsViewModel(context: Context): ViewModel() {
                 set = { viewModelScope.launch { setStatistics(Statistics.None) }}
             ),
             SelectItem(
+                name = "sécurité",
+                icon = 0,
+                type = SelectItem.Type.Radio,
+                get = statistics.map{ it == Statistics.Safety },
+                set = { viewModelScope.launch { setStatistics(Statistics.Safety) }}
+            ),
+            SelectItem(
                 name = "pauvreté",
                 icon = 0,
                 type = SelectItem.Type.Radio,

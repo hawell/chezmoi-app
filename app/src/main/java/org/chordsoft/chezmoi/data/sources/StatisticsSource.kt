@@ -39,7 +39,8 @@ enum class Statistics(val value: String) {
     Poverty("poverty"),
     Population("population"),
     ValeurFonciere("valeur_fonciere"),
-    WaterQuality("water_quality");
+    WaterQuality("water_quality"),
+    Safety("safety");
     companion object {
         fun fromValue(value: String): Statistics =
             entries.firstOrNull { it.value == value } ?: None
@@ -76,6 +77,18 @@ val defaultStatisticsColors = listOf(
     Color(0x24, 0x00, 0x3D)
 )
 
+val safetyStatisticsColors = listOf(
+    Color(0xFFFF0000), // 1 - Red
+    Color(0xFFFF4500), // 2 - Vermilion
+    Color(0xFFFF8C00), // 3 - Orange
+    Color(0xFFFFC000), // 4 - Amber
+    Color(0xFFFFFF00), // 5 - Yellow
+    Color(0xFFADFF2F), // 6 - Lime
+    Color(0xFF90EE90), // 7 - Light Green
+    Color(0xFF32CD32), // 8 - Green
+    Color(0xFF00A86B), // 9 - Emerald
+    Color(0xFF006400)  // 10 - Dark Green
+)
 val defaultLabels = listOf(
     "", "", "", "", "", "", "", "", "", ""
 )
@@ -86,6 +99,10 @@ val populationLabels = listOf(
 
 val povertyLabels = listOf(
     "riche", "", "", "", "", "", "", "", "", "pauvre"
+)
+
+val safetyLabels = listOf(
+    "dangereux", "", "", "", "", "", "", "", "", "safe"
 )
 
 val valeurFonciereLabels = listOf(

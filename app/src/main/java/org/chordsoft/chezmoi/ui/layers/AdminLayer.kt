@@ -164,6 +164,18 @@ fun AdminLayer(
             onClick = { ClickResult.Consume }
         )
     }
+    if (statistics == Statistics.Safety) {
+        ScoreLayer(
+            id = "communes-safety-fill-layer",
+            source = sources["communes_admin"]!!,
+            sourceLayer = "communes",
+            featureName = "${preferences.safety}_safety_score",
+            colors = waterColors,
+            minZoom = 12f,
+            maxZoom = 17f,
+            onClick = { ClickResult.Consume }
+        )
+    }
 }
 
 
@@ -217,6 +229,7 @@ fun BorderLayer(
             onClick = onClick
         )
         Statistics.WaterQuality -> {}
+        Statistics.Safety -> {}
     }
 
     if (borders) {

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -73,9 +72,6 @@ fun SearchAddressDialog(
                         keyboardType = KeyboardType.Ascii,
                         imeAction = ImeAction.Search
                     ),
-                    keyboardActions = KeyboardActions(
-                        onSearch = { searchAddressViewModel.search() }
-                    ),
                     onValueChange = { value ->
                         textFieldValue = value
                         searchAddressViewModel.query.value = value.text
@@ -90,11 +86,12 @@ fun SearchAddressDialog(
                     trailingIcon = {
                         IconButton(
                             onClick = {
-                                searchAddressViewModel.search()
+                                textFieldValue = TextFieldValue("")
+                                searchAddressViewModel.query.value = ""
                             }
                         ) {
                             Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.arrow_forward_24px),
+                                imageVector = ImageVector.vectorResource(R.drawable.close_24px),
                                 contentDescription = "search"
                             )
                         }
@@ -113,7 +110,7 @@ fun SearchAddressDialog(
                                     modifier = Modifier.padding(4.dp),
                                 ) {
                                     Text(
-                                        text = "${it.number} ${it.address}",
+                                        text = it.address,
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                     Text(

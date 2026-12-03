@@ -30,12 +30,15 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import org.chordsoft.chezmoi.R
+import org.chordsoft.chezmoi.data.sources.SafetyCategory
 import org.chordsoft.chezmoi.data.sources.Statistics
 import org.chordsoft.chezmoi.data.sources.TypeLogement
 import org.chordsoft.chezmoi.data.sources.defaultLabels
 import org.chordsoft.chezmoi.data.sources.defaultStatisticsColors
 import org.chordsoft.chezmoi.data.sources.populationLabels
 import org.chordsoft.chezmoi.data.sources.povertyLabels
+import org.chordsoft.chezmoi.data.sources.safetyStatisticsColors
+import org.chordsoft.chezmoi.data.sources.safetyLabels
 import org.chordsoft.chezmoi.data.sources.valeurFonciereLabels
 import org.chordsoft.chezmoi.data.sources.waterColors
 import org.chordsoft.chezmoi.data.sources.waterLabels
@@ -125,6 +128,7 @@ fun MainScreen(
     val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
     val referenceYears = listOf("2024", "2025", "2026")
     val typesLogement = listOf(TypeLogement.Appartement, TypeLogement.Maison)
+    val safetyCategory = listOf(SafetyCategory.Personal, SafetyCategory.Property)
 
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(style.file),
@@ -248,7 +252,6 @@ fun MainScreen(
         )
 
         PoiLayer(
-            mapViewModel = mapViewModel,
             searchAddressViewModel = searchAddressViewModel,
             onClick = {
                 showPoiInfoDialog = true
@@ -277,7 +280,8 @@ fun MainScreen(
                         bounds.east,
                         position.zoom.toFloat(),
                         layers,
-                        markers
+                        markers,
+                        statistics
                     )
                 }
             }
@@ -392,6 +396,21 @@ fun MainScreen(
                                 },
                             )
                         }
+                        statistics == Statistics.Safety -> {
+                            Selector(
+                                items = safetyCategory,
+                                selectedItem = preferences.safety,
+                                onSelectionChange = {
+                                    scope.launch {
+                                        settingsViewModel.setPreferences(
+                                            preferences.copy(
+                                                safety = it
+                                            )
+                                        )
+                                    }
+                                }
+                            )
+                        }
 
                         else -> {}
                     }
@@ -403,6 +422,7 @@ fun MainScreen(
                         Statistics.ValeurFonciere -> Pair(defaultStatisticsColors, valeurFonciereLabels)
                         Statistics.Poverty -> Pair(defaultStatisticsColors, povertyLabels)
                         Statistics.Population -> Pair(defaultStatisticsColors, populationLabels)
+                        Statistics.Safety -> Pair(safetyStatisticsColors, safetyLabels)
                         else -> Pair(defaultStatisticsColors, defaultLabels)
                     }
                     OverlayBox(
@@ -445,7 +465,6 @@ fun MainScreen(
             searchAddressViewModel = searchAddressViewModel,
             onDismiss = { showSearchAddressDialog = false },
             onSelect = { address ->
-                searchAddressViewModel.updatePoi(address)
                 searchAddressViewModel.irisStats(address.lat, address.lng)
                 keyboardController?.hide()
                 showSearchAddressDialog = false

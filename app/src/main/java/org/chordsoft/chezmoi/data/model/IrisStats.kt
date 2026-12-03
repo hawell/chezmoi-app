@@ -40,5 +40,9 @@ data class IrisStats(
     @SerializedName("nom_commune")
     val nomCommune: String,
     @SerializedName("water_score")
-    val waterScore: Double? = null
+    val waterScore: Double? = null,
+    @SerializedName("personal_safety_score")
+    val personalSafetyScore: Double? = null,
+    @SerializedName("property_safety_score")
+    val propertySafetyScore: Double? = null
 )

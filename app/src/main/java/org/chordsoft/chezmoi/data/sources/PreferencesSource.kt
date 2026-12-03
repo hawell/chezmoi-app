@@ -54,9 +54,17 @@ enum class NatureTransaction(val value: String) {
     Loyer("loyer");
 }
 
+enum class SafetyCategory(val value: String) {
+    @SerialName("personal")
+    Personal("personal"),
+    @SerialName("property")
+    Property("property")
+}
+
 @Serializable
 data class Preferences(
     val referenceYear: String = "2025",
     val typeLogement: TypeLogement = TypeLogement.Appartement,
-    val natureTransaction: NatureTransaction = NatureTransaction.Vendre
+    val natureTransaction: NatureTransaction = NatureTransaction.Vendre,
+    val safety: SafetyCategory = SafetyCategory.Personal
 )

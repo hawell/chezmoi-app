@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import org.chordsoft.chezmoi.data.sources.Preferences
 import org.chordsoft.chezmoi.data.sources.Statistics
 import org.chordsoft.chezmoi.data.sources.defaultStatisticsColors
+import org.chordsoft.chezmoi.data.sources.safetyStatisticsColors
 import org.chordsoft.chezmoi.data.sources.waterColors
 import org.chordsoft.chezmoi.viewmodel.MapViewModel
 import org.chordsoft.chezmoi.viewmodel.SearchAddressViewModel
@@ -19,6 +20,7 @@ import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.expressions.dsl.asNumber
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.feature
+import org.maplibre.compose.expressions.dsl.round
 import org.maplibre.compose.expressions.dsl.step
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.layers.CircleLayer
@@ -47,6 +49,7 @@ fun AdminLayer2(
     val layers by settingsViewModel.layers.collectAsStateWithLifecycle()
     val statistics by settingsViewModel.statistics.collectAsStateWithLifecycle()
     val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
+    Log.d("ARASH", preferences.toString())
     if (!layers.limiteAdministrative && statistics == Statistics.None) return
 
     val irisTileSource by mapViewModel.irisTileFlow.collectAsStateWithLifecycle()
@@ -194,6 +197,17 @@ fun AdminLayer2(
             onClick = { ClickResult.Consume }
         )
     }
+    if (statistics == Statistics.Safety) {
+        ScoreLayer2(
+            id = "communes-safety-fill-layer",
+            source = communesGeoJsonSource,
+            featureName = "${preferences.safety.value}_safety_score",
+            colors = safetyStatisticsColors,
+            minZoom = 10f,
+            maxZoom = 17f,
+            onClick = { ClickResult.Consume }
+        )
+    }
 }
 
 
@@ -242,6 +256,7 @@ fun BorderLayer2(
             onClick = onClick
         )
         Statistics.WaterQuality -> {}
+        Statistics.Safety -> {}
     }
 
     if (borders) {
@@ -272,7 +287,7 @@ fun ScoreLayer2(
         minZoom = minZoom,
         maxZoom = maxZoom,
         color = step(
-            input = feature[featureName].asNumber(),
+            input = round(feature[featureName].asNumber()),
             fallback = const(Color.White),
             1 to const(colors[0]),
             2 to const(colors[1]),
