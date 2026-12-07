@@ -19,11 +19,13 @@ class MapViewModel: ViewModel() {
 
     data class MarkerInfoItem(
         val id: String = "",
+        val title: String = "",
         val data: List<String> = emptyList()
     )
 
     data class MarkerInfo(
         val title: String = "",
+        val subtitle: String = "",
         val icon: Int = 0,
         val items: List<MarkerInfoItem> = emptyList()
     )

@@ -172,6 +172,10 @@ fun <T, R : Comparable<R>> LineChart(
                 }
                 .sortedBy { it.first }
 
+            if (sortedData.isEmpty()) {
+                return@forEach
+            }
+
             val points = sortedData.map { (xValue, yValue, _) ->
 
                 val x = leftPadding +

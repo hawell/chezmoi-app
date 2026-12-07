@@ -44,7 +44,7 @@ fun ValeurFonciereLayer(
     val style by settingsViewModel.style.collectAsStateWithLifecycle()
     val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
     Log.d("ARASH", preferences.typeLogement.value)
-    val minZoom = 15f
+    val minZoom = 14f
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val sellImage = remember {
@@ -120,6 +120,7 @@ fun ValeurFonciereLayer(
                 val surfaceTerrain = feature.getIntProperty("surface_terrain") ?: 0
                 MapViewModel.MarkerInfoItem(
                     id = idMutation,
+                    title = "${(valeurFonciere.toDouble() / surfaceReelleBati.toDouble()).toInt()} €/m²",
                     data = listOf(
                         "$adresseNumero $adresseSuffixe $adresseNomVoie",
                         "$codePostal $nomCommune",
@@ -137,6 +138,7 @@ fun ValeurFonciereLayer(
                 mapViewModel.updateMarkerInfo(
                     MapViewModel.MarkerInfo(
                         title = "Valeur Fonciere",
+                        subtitle = "",
                         icon = R.drawable.euro_symbol_24px,
                         items = items
                     )

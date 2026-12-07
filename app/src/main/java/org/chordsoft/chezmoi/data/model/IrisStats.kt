@@ -13,6 +13,14 @@ data class IrisStats(
     val povertyScore: Double?,
     @SerializedName("population_score")
     val populationScore: Double?,
+    @SerializedName("valeur_fonciere_appartement_2023")
+    val valeurFonciereAppartement2023: Double?,
+    @SerializedName("valeur_fonciere_appartement_2023_score")
+    val valeurFonciereAppartement2023Score: Double?,
+    @SerializedName("valeur_fonciere_maison_2023")
+    val valeurFonciereMaison2023: Double?,
+    @SerializedName("valeur_fonciere_maison_2023_score")
+    val valeurFonciereMaison2023Score: Double?,
     @SerializedName("valeur_fonciere_appartement_2024")
     val valeurFonciereAppartement2024: Double?,
     @SerializedName("valeur_fonciere_appartement_2024_score")
@@ -44,5 +52,17 @@ data class IrisStats(
     @SerializedName("personal_safety_score")
     val personalSafetyScore: Double? = null,
     @SerializedName("property_safety_score")
-    val propertySafetyScore: Double? = null
+    val propertySafetyScore: Double? = null,
+    @SerializedName("loyer_appartement")
+    val loyerAppartement: Double? = null,
+    @SerializedName("loyer_appartement_hi")
+    val loyerAppartementHigh: Double? = null,
+    @SerializedName("loyer_appartement_lo")
+    val loyerAppartementLow: Double? = null,
+    @SerializedName("loyer_maison")
+    val loyerMaison: Double? = null,
+    @SerializedName("loyer_maison_hi")
+    val loyerMaisonHigh: Double? = null,
+    @SerializedName("loyer_maison_lo")
+    val loyerMaisonLow: Double? = null,
 )

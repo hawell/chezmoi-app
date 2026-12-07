@@ -47,7 +47,6 @@ import org.chordsoft.chezmoi.ui.components.OverlayBox
 import org.chordsoft.chezmoi.ui.components.OverlayButton
 import org.chordsoft.chezmoi.ui.components.Selector
 import org.chordsoft.chezmoi.ui.components.VerticalLevelIndicator
-import org.chordsoft.chezmoi.ui.dialogs.IrisInfoDialog
 import org.chordsoft.chezmoi.ui.dialogs.LayersSelectDialog
 import org.chordsoft.chezmoi.ui.dialogs.MarkerInfoDialog
 import org.chordsoft.chezmoi.ui.dialogs.PoiInfoDialog
@@ -126,7 +125,7 @@ fun MainScreen(
     val markers by settingsViewModel.markers.collectAsStateWithLifecycle()
     val statistics by settingsViewModel.statistics.collectAsStateWithLifecycle()
     val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
-    val referenceYears = listOf("2024", "2025", "2026")
+    val referenceYears = listOf("2023", "2024", "2025", "2026")
     val typesLogement = listOf(TypeLogement.Appartement, TypeLogement.Maison)
     val safetyCategory = listOf(SafetyCategory.Personal, SafetyCategory.Property)
 
@@ -499,7 +498,8 @@ fun MainScreen(
     }
 
     if (showIrisInfoDialog) {
-        IrisInfoDialog(
+        PoiInfoDialog(
+            displayPoi = false,
             searchAddressViewModel = searchAddressViewModel,
             onDismiss = { showIrisInfoDialog = false }
         )
@@ -507,6 +507,7 @@ fun MainScreen(
 
     if (showPoiInfoDialog) {
         PoiInfoDialog(
+            displayPoi = true,
             searchAddressViewModel = searchAddressViewModel,
             onDismiss = { showPoiInfoDialog = false }
         )

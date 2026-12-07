@@ -57,6 +57,12 @@ fun MarkerInfoDialog(
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
+                if (state.value.subtitle.isNotEmpty()) {
+                    Text(
+                        text = state.value.subtitle,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                }
                 if (state.value.items.size > 1) {
                     val pageCount = state.value.items.size
                     val pagerState = rememberPagerState(pageCount = { state.value.items.size })
@@ -111,6 +117,12 @@ fun MarkerInfoDialog(
                             Column(
                                 horizontalAlignment = Alignment.Start
                             ) {
+                                if (state.value.items[page].title.isNotEmpty()) {
+                                    Text(
+                                        text = state.value.items[page].title,
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                }
                                 state.value.items[page].data.forEach {
                                     Text(
                                         text = it,
@@ -125,6 +137,12 @@ fun MarkerInfoDialog(
                         Column(
                             horizontalAlignment = Alignment.Start
                         ) {
+                            if (state.value.items[0].title.isNotEmpty()) {
+                                Text(
+                                    text = state.value.items[0].title,
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                            }
                             state.value.items[0].data.forEach {
                                 Text(
                                     text = it,
